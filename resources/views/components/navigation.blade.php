@@ -1,0 +1,52 @@
+@php
+    $brand = app(\App\Support\Brand::class);
+    $links = [
+        ['label' => 'Work', 'url' => '#'],
+        ['label' => 'Services', 'url' => '#'],
+        ['label' => 'Process', 'url' => '#'],
+        ['label' => 'About', 'url' => '#'],
+        ['label' => 'Insights', 'url' => '#'],
+    ];
+@endphp
+
+<header
+    x-data="{ open: false }"
+    class="sticky top-0 z-40 border-b border-transparent bg-background/80 backdrop-blur-md"
+>
+    <x-container class="flex items-center justify-between py-4">
+        <x-logo href="{{ route('home') }}" />
+
+        <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
+            @foreach ($links as $link)
+                <a href="{{ $link['url'] }}" class="font-display text-xs uppercase tracking-widest text-ink-secondary transition hover:text-ink">
+                    {{ $link['label'] }}
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="hidden lg:block">
+            <x-button href="#">{{ $brand->primaryCta() }}</x-button>
+        </div>
+
+        <button
+            type="button"
+            class="lg:hidden font-display text-xs uppercase tracking-widest text-ink"
+            @click="open = !open"
+            :aria-expanded="open.toString()"
+            aria-controls="mobile-menu"
+        >
+            Menu
+        </button>
+    </x-container>
+
+    <div id="mobile-menu" x-show="open" x-cloak class="border-t border-line bg-surface lg:hidden">
+        <x-container class="flex flex-col gap-4 py-6">
+            @foreach ($links as $link)
+                <a href="{{ $link['url'] }}" class="font-display text-sm uppercase tracking-widest text-ink">
+                    {{ $link['label'] }}
+                </a>
+            @endforeach
+            <x-button href="#">{{ $brand->primaryCta() }}</x-button>
+        </x-container>
+    </div>
+</header>
