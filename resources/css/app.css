@@ -21,7 +21,7 @@
     --color-danger: #ff6b6b;
     --color-danger-muted: rgb(255 107 107 / 0.16);
 
-    --text-display: clamp(2.5rem, 6vw, 5.5rem);
+    --text-display: clamp(2.25rem, 5.5vw, 4.5rem);
     --text-heading: clamp(1.75rem, 3vw, 2.75rem);
     --text-subheading: clamp(1.15rem, 2vw, 1.5rem);
     --text-overline: 0.75rem;
@@ -100,6 +100,23 @@
 
     [data-cursor] .cursor-dot {
         transition: transform var(--duration-micro) var(--ease-response);
+    }
+
+    .anchor-target {
+        scroll-margin-top: 5.75rem;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        [data-growth-core][data-quality='none'] svg line {
+            stroke-dasharray: 8 10;
+            animation: growth-core-flow 9s linear infinite;
+        }
+    }
+
+    @keyframes growth-core-flow {
+        to {
+            stroke-dashoffset: -72;
+        }
     }
 
     [data-cursor].is-link .cursor-dot,

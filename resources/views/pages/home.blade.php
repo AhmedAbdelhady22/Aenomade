@@ -1,20 +1,14 @@
-<x-layouts.public :title="app(\App\Support\Brand::class)->name().' — Foundation'">
-    <x-section>
-        <x-container class="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
-            <div data-reveal>
-                <x-badge variant="accent">Growth systems</x-badge>
-                <h1 class="type-display mt-6 text-ink">
-                    {{ config('brand.philosophy') }}
-                </h1>
-                <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-secondary">
-                    {{ app(\App\Support\Brand::class)->tagline() }}
-                </p>
-                <div class="mt-10 flex flex-wrap gap-4">
-                    <x-button href="#">{{ app(\App\Support\Brand::class)->primaryCta() }}</x-button>
-                    <x-button href="#work-placeholder" variant="secondary">{{ app(\App\Support\Brand::class)->secondaryCta() }}</x-button>
-                </div>
-            </div>
-            <x-growth-core />
-        </x-container>
-    </x-section>
+<x-layouts.public
+    :title="$brand->name().' — Digital growth systems'"
+    meta-description="Websites, marketing, and digital systems designed to turn attention into customers."
+>
+    <x-home.hero :brand="$brand" />
+    <x-home.trust />
+    <x-home.system :explorer="$explorer" />
+    <x-home.explorer :explorer="$explorer" :brand="$brand" />
+    <x-home.needs :needs="$needs" :explorer="$explorer" />
+    <x-home.work :case-studies="$caseStudies" />
+    <x-home.audit :brand="$brand" />
+    <x-home.process :stages="$process" />
+    <x-home.cta :brand="$brand" />
 </x-layouts.public>

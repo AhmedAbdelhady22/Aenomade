@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1: Foundation** and **Phase 2: Visual Design System**. Later phases add the homepage experience, Growth Core, audit engine, plans, full CRM resources, SEO, and production hardening.
+This repository currently contains **Phase 1: Foundation**, **Phase 2: Visual Design System**, and **Phase 3: Homepage + Growth Core**. Later phases add core pages, the audit engine, plans, full CRM resources, SEO, and production hardening.
 
 ## Stack
 
@@ -22,7 +22,7 @@ Do not introduce React or Next.js.
 
 ## Local setup
 
-1. Clone the repository. Active work lives on phase branches (`feature/phase-02-design-system`, then later phases).
+1. Clone the repository. Active work lives on phase branches (`feature/phase-03-homepage`, then later phases).
 2. Copy environment config:
 
 ```bash
@@ -136,15 +136,21 @@ GSAP + ScrollTrigger boot from `resources/js/motion/index.js`.
 
 Motion categories: **reveal**, **transform**, **response**.
 
-`prefers-reduced-motion` disables GSAP and the desktop custom cursor. Essential UI never depends on animation, WebGL, or the cursor.
-
-Lenis and cinematic scroll belong to later homepage work.
+`prefers-reduced-motion` disables GSAP, the desktop custom cursor, and the WebGL Growth Core. Essential UI never depends on animation, WebGL, or the cursor.
 
 Desktop cursor: `resources/js/cursor/index.js`. States: default, link, view, drag, explore.
 
 ## 3D architecture
 
-`resources/js/growth-core/index.js` documents Growth Core states. Phase 1 renders a static placeholder component (`<x-growth-core />`). Three.js is not installed yet — it ships in Phase 3 only if it earns its place.
+`<x-growth-core />` is the reusable signature visual.
+
+- Loader: `resources/js/growth-core/index.js` — lazy-loads Three.js near the viewport
+- Scene: `resources/js/growth-core/scene.js` — nodes, connections, and traffic particles (not a globe or blob)
+- Quality: high on desktop, medium on tablet, SVG fallback on mobile, coarse pointers, missing WebGL, and `prefers-reduced-motion`
+- States: `idle`, `hover`, `scroll`, `audit`, `success`, `loading`
+- Rendering pauses when the canvas leaves the viewport
+
+Three.js is a dynamic `import()` so it does not block first paint.
 
 ## Frontend
 
@@ -156,7 +162,7 @@ Desktop cursor: `resources/js/cursor/index.js`. States: default, link, view, dra
 - Alpine: provided by Livewire on the public layout
 - Reusable Blade components live in `resources/views/components/`
 
-The current `/` page proves the layout. It is **not** the Phase 3 homepage.
+The homepage at `/` is the Phase 3 experience: hero, Growth Core, system, services explorer, needs, featured work, audit teaser, process, and plan CTA. Content is database-driven via `HomePageService`. Do not invent client results; demo case studies stay labeled.
 
 ## Git workflow
 
@@ -196,4 +202,4 @@ PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MyS
 
 ## Phase status
 
-Phase 2 visual design system is in progress on `feature/phase-02-design-system`. Later phases must not be started until this branch is accepted.
+Phase 3 homepage + Growth Core is in progress on `feature/phase-03-homepage`. Later phases must not be started until this branch is accepted.

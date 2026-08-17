@@ -1,0 +1,76 @@
+@props([
+    'explorer' => [],
+])
+
+@php
+    $stages = [
+        ['slug' => 'build', 'number' => '01', 'name' => 'BUILD', 'topics' => ['Brand', 'Website', 'Digital Infrastructure']],
+        ['slug' => 'attract', 'number' => '02', 'name' => 'ATTRACT', 'topics' => ['SEO', 'Paid Media', 'Social', 'Content']],
+        ['slug' => 'convert', 'number' => '03', 'name' => 'CONVERT', 'topics' => ['Landing Pages', 'Funnels', 'Lead Systems', 'CRO']],
+        ['slug' => 'grow', 'number' => '04', 'name' => 'GROW', 'topics' => ['Analytics', 'Automation', 'Optimization', 'Scaling']],
+    ];
+
+    $catalog = collect($explorer)->keyBy('slug');
+@endphp
+
+<x-section
+    id="system"
+    class="anchor-target border-t border-line"
+    x-data="{
+        active: 'build',
+        init() {
+            const items = this.$el.querySelectorAll('[data-stage]')
+            if (! ('IntersectionObserver' in window) || ! items.length) {
+                return
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        this.active = entry.target.getAttribute('data-stage')
+                    }
+                })
+            }, { threshold: 0.45, rootMargin: '-12% 0px -35% 0px' })
+
+            items.forEach((item) => observer.observe(item))
+        },
+    }"
+>
+    <x-container class="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
+        <div class="lg:sticky lg:top-28" data-reveal>
+            <x-section-header
+                eyebrow="Growth system"
+                title="GROWTH ISN'T ONE THING. IT'S A SYSTEM."
+                description="Build the foundation, attract attention, convert it, then compound. Each stage feeds the next."
+            />
+            <p class="mt-8 font-display text-sm uppercase tracking-widest text-accent" x-text="active.toUpperCase()"></p>
+        </div>
+
+        <div class="flex flex-col gap-6">
+            @foreach ($stages as $stage)
+                @php
+                    $category = $catalog->get($stage['slug']);
+                @endphp
+                <article
+                    data-stage="{{ $stage['slug'] }}"
+                    data-reveal
+                    class="border border-line bg-surface p-6 transition duration-ui ease-ui sm:p-8"
+                    :class="active === '{{ $stage['slug'] }}' ? 'border-accent/50' : 'border-line'"
+                >
+                    <p class="type-overline text-ink-muted">{{ $stage['number'] }} {{ $stage['name'] }}</p>
+                    <h3 class="mt-4 font-display text-2xl text-ink">{{ $stage['name'] }}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
+                        {{ $category['tagline'] ?? $category['description'] ?? 'A defined layer of the growth system — not a disconnected service.' }}
+                    </p>
+                    <ul class="mt-6 flex flex-wrap gap-3">
+                        @foreach ($stage['topics'] as $topic)
+                            <li>
+                                <x-tag>{{ $topic }}</x-tag>
+                            </li>
+                        @endforeach
+                    </ul>
+                </article>
+            @endforeach
+        </div>
+    </x-container>
+</x-section>

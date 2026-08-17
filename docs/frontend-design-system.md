@@ -74,6 +74,8 @@ Required states to preserve when editing:
 
 Gallery (noindex): `/design-system`
 
+Homepage sections live in `resources/views/components/home/`. Growth Core: `<x-growth-core />` with an SVG fallback when WebGL is not used.
+
 ## Accessibility
 
 - Semantic landmarks and skip link

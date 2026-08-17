@@ -1,9 +1,10 @@
 @php
     $brand = app(\App\Support\Brand::class);
+    $home = route('home');
     $links = [
-        ['label' => 'Work', 'url' => '#'],
-        ['label' => 'Services', 'url' => '#'],
-        ['label' => 'Process', 'url' => '#'],
+        ['label' => 'Work', 'url' => $home.'#work'],
+        ['label' => 'Services', 'url' => $home.'#services'],
+        ['label' => 'Process', 'url' => $home.'#process'],
         ['label' => 'About', 'url' => '#'],
         ['label' => 'Insights', 'url' => '#'],
     ];
@@ -38,7 +39,7 @@
         </nav>
 
         <div class="hidden lg:block">
-            <x-button href="#">{{ $brand->primaryCta() }}</x-button>
+            <x-button href="{{ $home }}#plan">{{ $brand->primaryCta() }}</x-button>
         </div>
 
         <button
@@ -65,7 +66,7 @@
                     {{ $link['label'] }}
                 </a>
             @endforeach
-            <x-button href="#">{{ $brand->primaryCta() }}</x-button>
+            <x-button href="{{ $home }}#plan" @click="close()">{{ $brand->primaryCta() }}</x-button>
         </x-container>
     </div>
 </header>
