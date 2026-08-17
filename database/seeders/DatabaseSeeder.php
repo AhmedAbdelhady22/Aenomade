@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             ServiceSeeder::class,
             AuditCategorySeeder::class,
             DemoContentSeeder::class,
+            BlogPostSeeder::class,
         ]);
     }
 }

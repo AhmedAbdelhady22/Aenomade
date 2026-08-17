@@ -88,4 +88,11 @@ class CaseStudy extends Model
     {
         return $query->orderBy('sort_order')->orderByDesc('id');
     }
+
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        return $this->published()
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
+    }
 }

@@ -85,4 +85,11 @@ class Service extends Model
     {
         return $query->where('featured', true);
     }
+
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        return $this->active()
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
+    }
 }

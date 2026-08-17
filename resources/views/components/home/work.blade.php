@@ -19,6 +19,9 @@
                     <x-case-study-card :case-study="$caseStudy" />
                 @endforeach
             </div>
+            <div data-reveal>
+                <x-button href="{{ route('work.index') }}" variant="secondary">View all work</x-button>
+            </div>
         @endif
     </x-container>
 </x-section>

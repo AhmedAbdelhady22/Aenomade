@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1: Foundation**, **Phase 2: Visual Design System**, and **Phase 3: Homepage + Growth Core**. Later phases add core pages, the audit engine, plans, full CRM resources, SEO, and production hardening.
+This repository currently contains **Phase 1: Foundation**, **Phase 2: Visual Design System**, **Phase 3: Homepage + Growth Core**, and **Phase 4: Core Pages**. Later phases add the audit engine, plans, full CRM resources, SEO, and production hardening.
 
 ## Stack
 
@@ -22,7 +22,7 @@ Do not introduce React or Next.js.
 
 ## Local setup
 
-1. Clone the repository. Active work lives on phase branches (`feature/phase-03-homepage`, then later phases).
+1. Clone the repository. Active work lives on phase branches (`feature/phase-04-core-pages`, then later phases).
 2. Copy environment config:
 
 ```bash
@@ -162,7 +162,13 @@ Three.js is a dynamic `import()` so it does not block first paint.
 - Alpine: provided by Livewire on the public layout
 - Reusable Blade components live in `resources/views/components/`
 
-The homepage at `/` is the Phase 3 experience: hero, Growth Core, system, services explorer, needs, featured work, audit teaser, process, and plan CTA. Content is database-driven via `HomePageService`. Do not invent client results; demo case studies stay labeled.
+The homepage at `/` is the Phase 3 experience. Phase 4 adds crawlable core pages:
+
+- `/work`, `/work/{slug}` — case studies (demo content labeled)
+- `/services`, `/services/{slug}` — service catalog
+- `/process`, `/about`, `/insights`, `/insights/{slug}`, `/contact`
+
+Content is database-driven via content services. Do not invent client results.
 
 ## Git workflow
 
@@ -202,4 +208,4 @@ PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MyS
 
 ## Phase status
 
-Phase 3 homepage + Growth Core is in progress on `feature/phase-03-homepage`. Later phases must not be started until this branch is accepted.
+Phase 4 core pages are in progress on `feature/phase-04-core-pages`. Later phases must not be started until this branch is accepted.

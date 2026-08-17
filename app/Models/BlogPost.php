@@ -58,4 +58,16 @@ class BlogPost extends Model
     {
         return $query->where('is_published', true);
     }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderByDesc('published_at')->orderByDesc('id');
+    }
+
+    public function resolveRouteBinding($value, $field = null): ?Model
+    {
+        return $this->published()
+            ->where($field ?? $this->getRouteKeyName(), $value)
+            ->first();
+    }
 }
