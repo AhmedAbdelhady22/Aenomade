@@ -1,14 +1,13 @@
 /**
  * Motion architecture
  *
- * REVEAL  — section/content appears (600–1000ms, cinematic up to ~2s)
- * TRANSFORM — layout or state change (300–500ms)
- * RESPONSE — hover, focus, press (150–250ms)
+ * REVEAL     — content appears (600–1000ms)
+ * TRANSFORM  — layout or state change (300–500ms)
+ * RESPONSE   — hover, focus, press (150–250ms)
+ * Cinematic  — up to ~2s only when a later phase justifies it
  *
- * GSAP and ScrollTrigger are prepared here. Complex timelines belong in
- * dedicated modules, not Blade templates. Three.js / Growth Core is Phase 3.
- *
- * If CSS or Alpine can do the job, use those first.
+ * Keep timelines here. Do not put GSAP in Blade.
+ * If CSS or Alpine can do it, use those first.
  */
 
 import { gsap } from 'gsap';
@@ -32,7 +31,7 @@ export function bootMotion() {
         gsap.from(element, {
             opacity: 0,
             y: 16,
-            duration: 0.6,
+            duration: 0.7,
             ease: 'power2.out',
             scrollTrigger: {
                 trigger: element,

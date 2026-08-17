@@ -5,7 +5,7 @@
 <div x-data="{ open: false }" {{ $attributes->class(['border-b border-line py-4']) }}>
     <button
         type="button"
-        class="flex w-full items-center justify-between gap-4 text-left font-display text-sm uppercase tracking-widest text-ink"
+        class="flex min-h-11 w-full items-center justify-between gap-4 text-left font-display text-sm uppercase tracking-widest text-ink"
         @click="open = !open"
         :aria-expanded="open.toString()"
     >

@@ -2,22 +2,39 @@
     'variant' => 'primary',
     'href' => null,
     'type' => 'button',
+    'disabled' => false,
+    'loading' => false,
 ])
 
 @php
+    $isDisabled = $disabled || $loading;
+
     $classes = match ($variant) {
         'secondary' => 'border border-line bg-transparent text-ink hover:border-accent hover:text-accent',
         'ghost' => 'bg-transparent text-ink-secondary hover:text-ink',
         default => 'bg-accent text-background hover:bg-accent-hover',
     };
+
+    $base = 'inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 font-display text-sm font-semibold tracking-wide uppercase transition duration-micro ease-response';
+    $state = $isDisabled ? 'pointer-events-none opacity-50' : '';
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->merge(['class' => 'inline-flex items-center justify-center gap-2 px-5 py-3 font-display text-sm font-semibold tracking-wide uppercase transition duration-200 '.$classes]) }}>
+    <a
+        @if (! $isDisabled) href="{{ $href }}" @endif
+        aria-disabled="{{ $isDisabled ? 'true' : 'false' }}"
+        @if ($loading) aria-busy="true" @endif
+        {{ $attributes->merge(['class' => trim($base.' '.$classes.' '.$state)]) }}
+    >
         {{ $slot }}
     </a>
 @else
-    <button type="{{ $type }}" {{ $attributes->merge(['class' => 'inline-flex items-center justify-center gap-2 px-5 py-3 font-display text-sm font-semibold tracking-wide uppercase transition duration-200 '.$classes]) }}>
+    <button
+        type="{{ $type }}"
+        @disabled($isDisabled)
+        @if ($loading) aria-busy="true" @endif
+        {{ $attributes->merge(['class' => trim($base.' '.$classes.' '.$state)]) }}
+    >
         {{ $slot }}
     </button>
 @endif

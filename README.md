@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1: Foundation** only. Later phases add the homepage experience, Growth Core, audit engine, plans, full CRM resources, SEO, and production hardening.
+This repository currently contains **Phase 1: Foundation** and **Phase 2: Visual Design System**. Later phases add the homepage experience, Growth Core, audit engine, plans, full CRM resources, SEO, and production hardening.
 
 ## Stack
 
@@ -22,7 +22,7 @@ Do not introduce React or Next.js.
 
 ## Local setup
 
-1. Clone the repository and use branch `feature/phase-01-foundation` until a phase is accepted.
+1. Clone the repository. Active work lives on phase branches (`feature/phase-02-design-system`, then later phases).
 2. Copy environment config:
 
 ```bash
@@ -136,9 +136,11 @@ GSAP + ScrollTrigger boot from `resources/js/motion/index.js`.
 
 Motion categories: **reveal**, **transform**, **response**.
 
-`prefers-reduced-motion` disables GSAP. Essential UI never depends on animation.
+`prefers-reduced-motion` disables GSAP and the desktop custom cursor. Essential UI never depends on animation, WebGL, or the cursor.
 
 Lenis and cinematic scroll belong to later homepage work.
+
+Desktop cursor: `resources/js/cursor/index.js`. States: default, link, view, drag, explore.
 
 ## 3D architecture
 
@@ -148,11 +150,13 @@ Lenis and cinematic scroll belong to later homepage work.
 
 - Layout: `resources/views/components/layouts/public.blade.php`
 - Tokens: `resources/css/app.css` (`@theme`)
+- Design system: `docs/frontend-design-system.md`
+- Gallery (noindex): `/design-system`
 - Fonts: Space Grotesk (display) and Inter (body) via Bunny through Vite
 - Alpine: provided by Livewire on the public layout
 - Reusable Blade components live in `resources/views/components/`
 
-The current `/` page proves the layout, tokens, and components. It is **not** the Phase 3 homepage.
+The current `/` page proves the layout. It is **not** the Phase 3 homepage.
 
 ## Git workflow
 
@@ -192,4 +196,4 @@ PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MyS
 
 ## Phase status
 
-Phase 1 foundation is in progress on `feature/phase-01-foundation`. Later phases must not be started until this branch is accepted.
+Phase 2 visual design system is in progress on `feature/phase-02-design-system`. Later phases must not be started until this branch is accepted.

@@ -2,8 +2,8 @@
     <x-section>
         <x-container class="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <div data-reveal>
-                <x-badge variant="accent">Phase 1 foundation</x-badge>
-                <h1 class="mt-6 font-display text-display font-medium leading-[0.95] tracking-tight text-ink">
+                <x-badge variant="accent">Growth systems</x-badge>
+                <h1 class="type-display mt-6 text-ink">
                     {{ config('brand.philosophy') }}
                 </h1>
                 <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-secondary">

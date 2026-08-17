@@ -10,15 +10,28 @@
 @endphp
 
 <header
-    x-data="{ open: false }"
-    class="sticky top-0 z-40 border-b border-transparent bg-background/80 backdrop-blur-md"
+    x-data="{
+        open: false,
+        scrolled: false,
+        onScroll() {
+            this.scrolled = window.scrollY > 16
+        },
+        close() {
+            this.open = false
+        },
+    }"
+    x-init="onScroll()"
+    @scroll.window.passive="onScroll()"
+    @keydown.escape.window="close()"
+    :class="scrolled ? 'border-line bg-surface/85 backdrop-blur-md' : 'border-transparent bg-transparent'"
+    class="sticky top-0 z-40 border-b transition duration-ui ease-ui"
 >
-    <x-container class="flex items-center justify-between py-4">
+    <x-container class="flex items-center justify-between gap-4 py-4">
         <x-logo href="{{ route('home') }}" />
 
         <nav class="hidden items-center gap-8 lg:flex" aria-label="Primary">
             @foreach ($links as $link)
-                <a href="{{ $link['url'] }}" class="font-display text-xs uppercase tracking-widest text-ink-secondary transition hover:text-ink">
+                <a href="{{ $link['url'] }}" class="font-display text-xs uppercase tracking-widest text-ink-secondary transition duration-micro hover:text-ink">
                     {{ $link['label'] }}
                 </a>
             @endforeach
@@ -30,19 +43,25 @@
 
         <button
             type="button"
-            class="lg:hidden font-display text-xs uppercase tracking-widest text-ink"
+            class="min-h-11 font-display text-xs uppercase tracking-widest text-ink lg:hidden"
             @click="open = !open"
             :aria-expanded="open.toString()"
             aria-controls="mobile-menu"
         >
-            Menu
+            <span x-text="open ? 'Close' : 'Menu'"></span>
         </button>
     </x-container>
 
-    <div id="mobile-menu" x-show="open" x-cloak class="border-t border-line bg-surface lg:hidden">
+    <div
+        id="mobile-menu"
+        x-show="open"
+        x-cloak
+        x-transition.opacity.duration.200ms
+        class="border-t border-line bg-surface lg:hidden"
+    >
         <x-container class="flex flex-col gap-4 py-6">
             @foreach ($links as $link)
-                <a href="{{ $link['url'] }}" class="font-display text-sm uppercase tracking-widest text-ink">
+                <a href="{{ $link['url'] }}" class="min-h-11 font-display text-sm uppercase tracking-widest text-ink" @click="close()">
                     {{ $link['label'] }}
                 </a>
             @endforeach
