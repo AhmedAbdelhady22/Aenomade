@@ -46,6 +46,7 @@
                         Body copy stays readable at every breakpoint. Long sentences should wrap without colliding with the accent or the grid.
                     </p>
                     <p class="type-overline text-accent">Overline / navigation / metrics</p>
+                    <p class="type-instrument text-accent">01 / Instrument label</p>
                 </div>
             </x-container>
         </x-section>

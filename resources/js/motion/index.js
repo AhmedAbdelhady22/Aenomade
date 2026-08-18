@@ -39,11 +39,43 @@ export function bootMotion() {
 
     ctx = gsap.context(() => {
         gsap.utils.toArray('[data-reveal]').forEach((element) => {
+            const mode = element.getAttribute('data-reveal') || 'rise';
+
+            if (mode === 'clip') {
+                gsap.from(element, {
+                    clipPath: 'inset(88% 0 0 0)',
+                    opacity: 0.35,
+                    duration: 1.05,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: element,
+                        start: 'top 88%',
+                    },
+                });
+
+                return;
+            }
+
+            if (mode === 'shift') {
+                gsap.from(element, {
+                    x: -28,
+                    opacity: 0,
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: element,
+                        start: 'top 88%',
+                    },
+                });
+
+                return;
+            }
+
             gsap.from(element, {
+                y: 28,
                 opacity: 0,
-                y: 16,
-                duration: 0.7,
-                ease: 'power2.out',
+                duration: 0.85,
+                ease: 'power3.out',
                 scrollTrigger: {
                     trigger: element,
                     start: 'top 88%',
@@ -108,12 +140,13 @@ function bootResultReveal() {
         return;
     }
 
-    gsap.set(steps, { opacity: 0, y: 14 });
+    gsap.set(steps, { opacity: 0, y: 18, clipPath: 'inset(12% 0 88% 0)' });
     gsap.to(steps, {
         opacity: 1,
         y: 0,
-        duration: 0.4,
-        stagger: 0.18,
-        ease: 'power2.out',
+        clipPath: 'inset(0% 0 0% 0)',
+        duration: 0.55,
+        stagger: 0.16,
+        ease: 'power3.out',
     });
 }

@@ -21,10 +21,10 @@
     --color-danger: #ff6b6b;
     --color-danger-muted: rgb(255 107 107 / 0.16);
 
-    --text-display: clamp(2.25rem, 5.5vw, 4.5rem);
-    --text-heading: clamp(1.75rem, 3vw, 2.75rem);
+    --text-display: clamp(2.75rem, 8.4vw, 7.25rem);
+    --text-heading: clamp(1.85rem, 3.4vw, 3.15rem);
     --text-subheading: clamp(1.15rem, 2vw, 1.5rem);
-    --text-overline: 0.75rem;
+    --text-overline: 0.72rem;
 
     --radius-none: 0px;
     --radius-sm: 0px;
@@ -106,16 +106,73 @@
         scroll-margin-top: 5.75rem;
     }
 
-    @media (prefers-reduced-motion: no-preference) {
-        [data-growth-core][data-quality='none'] svg line {
-            stroke-dasharray: 8 10;
-            animation: growth-core-flow 9s linear infinite;
+    .growth-core {
+        border: 1px solid rgb(255 255 255 / 0.08);
+        background:
+            radial-gradient(circle at 50% 46%, rgb(200 255 61 / 0.1), transparent 48%),
+            linear-gradient(180deg, rgb(23 25 30 / 0.96), rgb(12 13 16 / 1));
+    }
+
+    .growth-core--field {
+        border: 0;
+        background:
+            radial-gradient(circle at 52% 44%, rgb(200 255 61 / 0.16), transparent 42%),
+            radial-gradient(circle at 18% 82%, rgb(245 245 240 / 0.04), transparent 36%);
+    }
+
+    .growth-core--field::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgb(8 9 11 / 0.12), rgb(8 9 11 / 0.72) 88%);
+    }
+
+    @media (max-width: 767px) {
+        .growth-core--field::after {
+            background: linear-gradient(180deg, rgb(8 9 11 / 0.58), rgb(8 9 11 / 0.9) 78%);
         }
     }
 
-    @keyframes growth-core-flow {
+    .growth-core-core-ring {
+        transform-box: fill-box;
+        transform-origin: center;
+    }
+
+    .growth-core-core-dot {
+        filter: drop-shadow(0 0 8px rgb(200 255 61 / 0.85));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .growth-core-orbit {
+            animation: growth-core-spin 8s linear infinite;
+        }
+
+        .growth-core-core-ring {
+            animation: growth-core-core-pulse 3s ease-in-out infinite;
+        }
+
+        .growth-core-core-ring--delay {
+            animation-delay: 0.9s;
+        }
+    }
+
+    @keyframes growth-core-spin {
         to {
-            stroke-dashoffset: -72;
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes growth-core-core-pulse {
+        0%,
+        100% {
+            transform: scale(1);
+            stroke-opacity: 0.2;
+        }
+
+        50% {
+            transform: scale(1.06);
+            stroke-opacity: 0.45;
         }
     }
 
@@ -168,6 +225,56 @@
         font-weight: 500;
         letter-spacing: 0.22em;
         text-transform: uppercase;
+    }
+
+    .type-instrument {
+        font-family: ui-monospace, 'Cascadia Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.22em;
+        line-height: 1.4;
+        text-transform: uppercase;
+        color: var(--color-ink-muted);
+    }
+
+    .index-row {
+        display: grid;
+        width: 100%;
+        border-top: 1px solid var(--color-line);
+        padding-block: 1.35rem;
+        text-align: left;
+        transition:
+            border-color var(--duration-micro) var(--ease-response),
+            background-color var(--duration-micro) var(--ease-response);
+    }
+
+    .index-row:last-child {
+        border-bottom: 1px solid var(--color-line);
+    }
+
+    .index-row:hover,
+    .index-row.is-active {
+        border-color: rgb(200 255 61 / 0.45);
+    }
+
+    .index-row.is-active {
+        background: linear-gradient(90deg, rgb(200 255 61 / 0.06), transparent 42%);
+    }
+
+    [data-layer='build'] {
+        box-shadow: inset 3px 0 0 var(--color-accent);
+    }
+
+    [data-layer='attract'] {
+        box-shadow: inset 3px 0 0 rgb(245 245 240 / 0.55);
+    }
+
+    [data-layer='convert'] {
+        box-shadow: inset 3px 0 0 rgb(200 255 61 / 0.72);
+    }
+
+    [data-layer='grow'] {
+        box-shadow: inset 3px 0 0 rgb(200 255 61 / 1);
     }
 
     .control {

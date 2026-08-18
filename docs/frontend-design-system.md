@@ -31,10 +31,13 @@ Lime is strategic. Do not make the whole site green.
 
 - **Space Grotesk** (`font-display`): heroes, headings, nav, numbers, buttons
 - **Inter** (`font-sans`): body, forms, supporting copy
+- **UI monospace** (`type-instrument`): metadata, indexes, diagnostic labels
 
-Utilities: `type-display`, `type-heading`, `type-overline`, plus `text-subheading`.
+Utilities: `type-display`, `type-heading`, `type-overline`, `type-instrument`, plus `text-subheading`.
 
-Sizes use `clamp()` so type stays editorial on mobile and desktop.
+Display type is oversized on purpose. Body stays readable. Lime is reserved for indexes, CTAs, and the growth loop — not gradient text.
+
+The central metaphor is **the growth loop**: BUILD → ATTRACT → CONVERT → GROW. Layout uses numbered index rows (`.index-row`) instead of repeating card grids. The hero Growth Core is a field the type sits in, not a boxed widget.
 
 ## Shape
 
