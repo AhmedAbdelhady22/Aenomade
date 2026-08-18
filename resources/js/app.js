@@ -1,6 +1,7 @@
 import { bootCursor, destroyCursor } from './cursor';
 import { bootGrowthCores, destroyGrowthCores } from './growth-core';
 import { bootAnalytics } from './analytics';
+import { bootScroll, destroyScroll } from './scroll';
 
 let motionModule = null;
 
@@ -23,6 +24,7 @@ async function bootMotionWhenNeeded() {
 }
 
 function bootPublicFrontend() {
+    bootScroll();
     bootMotionWhenNeeded();
     bootCursor();
     bootGrowthCores();
@@ -33,6 +35,7 @@ function onLivewireNavigated() {
     destroyGrowthCores();
     destroyCursor();
     motionModule?.destroyMotion();
+    destroyScroll();
     bootPublicFrontend();
 }
 
