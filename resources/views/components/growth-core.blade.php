@@ -1,5 +1,6 @@
 @props([
     'size' => 'default',
+    'state' => 'idle',
 ])
 
 @php
@@ -12,7 +13,8 @@
     {{ $attributes->merge(['class' => 'relative overflow-hidden border border-line bg-elevated '.$height]) }}
     data-growth-core
     data-cursor-state="explore"
-    data-state="idle"
+    data-state="{{ $state }}"
+    data-intended-state="{{ $state }}"
     aria-label="Visualization of traffic moving through a digital growth system"
 >
     <div data-growth-core-fallback class="absolute inset-0 transition-opacity duration-ui">

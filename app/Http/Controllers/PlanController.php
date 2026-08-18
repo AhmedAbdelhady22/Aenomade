@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\BudgetRange;
+use App\Enums\BusinessGoal;
+use App\Enums\BusinessStage;
+use App\Http\Requests\StorePlanRequest;
+use App\Models\Audit;
+use App\Models\GrowthPlan;
+use App\Models\ServiceCategory;
+use App\Services\Growth\GrowthPlanService;
+use App\Support\Brand;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class PlanController extends Controller
+{
+    public function create(Request $request, Brand $brand): View
+    {
+        $categories = ServiceCategory::query()
+            ->active()
+            ->ordered()
+            ->with(['services' => fn ($query) => $query->active()->ordered()])
+            ->get();
+
+        return view('pages.plan.create', [
+            'brand' => $brand,
+            'categories' => $categories,
+            'goals' => BusinessGoal::cases(),
+            'stages' => BusinessStage::cases(),
+            'budgets' => BudgetRange::cases(),
+            'timelines' => config('plan.timelines'),
+            'audit' => $this->sessionAudit($request),
+        ]);
+    }
+
+    public function store(StorePlanRequest $request, GrowthPlanService $plans): RedirectResponse
+    {
+        $plan = $plans->fromBuilder($request->validated(), $this->sessionAudit($request));
+
+        $request->session()->put('current_plan_id', $plan->id);
+
+        return redirect()->route('plan.show', $plan);
+    }
+
+    public function show(GrowthPlan $growthPlan, Brand $brand): View
+    {
+        $growthPlan->load(['items.service', 'audit']);
+
+        return view('pages.plan.show', [
+            'brand' => $brand,
+            'plan' => $growthPlan,
+        ]);
+    }
+
+    private function sessionAudit(Request $request): ?Audit
+    {
+        $id = $request->session()->get('current_audit_id');
+
+        if (! is_string($id) || $id === '') {
+            return null;
+        }
+
+        $audit = Audit::query()->find($id);
+
+        return $audit?->isComplete() ? $audit : null;
+    }
+}

@@ -2,7 +2,6 @@
     $progress = $this->progress();
     $question = $this->screen === 'question' ? $this->currentQuestion() : null;
     $conflict = $this->screen === 'clarification' ? $this->contradiction() : null;
-    $categories = config('scoring.categories');
 @endphp
 
 <div class="flex flex-col gap-10">
@@ -135,54 +134,12 @@
     @endif
 
     @if ($screen === 'complete')
-        <div class="flex flex-col gap-10">
-            <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                    <p class="type-overline text-accent">Growth score</p>
-                    <h2 class="mt-4 type-display text-ink">YOUR DIGITAL GROWTH SCORE</h2>
-                    <p class="mt-4 max-w-xl text-sm text-ink-secondary">
-                        Based on the information you provided — not a live crawl, and not a verdict on the business.
-                    </p>
-                </div>
-                <x-score-ring
-                    :score="$audit->overall_score"
-                    :label="$audit->score_label?->headline()"
-                />
-            </div>
-
-            <p class="text-sm text-ink-muted">
-                Assessment confidence: {{ (int) $audit->confidence_score }}/100
-            </p>
-
-            <div class="grid gap-4 md:grid-cols-2">
-                @foreach ($audit->category_scores ?? [] as $slug => $score)
-                    <x-progress-bar
-                        :value="(int) round($score)"
-                        :label="$categories[$slug]['name'] ?? $slug"
-                    />
-                @endforeach
-            </div>
-
-            @if ($this->prioritizedRecommendations()->isNotEmpty())
-                <div class="flex flex-col gap-4">
-                    <x-section-header
-                        title="Highest-impact next steps"
-                        description="Prioritized from the leaks in this audit. Not every service. Full plan builder ships next."
-                    />
-                    @foreach ($this->prioritizedRecommendations() as $item)
-                        <article class="border border-line bg-surface p-6">
-                            <p class="type-overline text-accent">{{ $item['recommendation']->category?->name }}</p>
-                            <h3 class="mt-3 font-display text-xl text-ink">{{ $item['recommendation']->title }}</h3>
-                            <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ $item['recommendation']->summary }}</p>
-                        </article>
-                    @endforeach
-                </div>
-            @endif
-
-            <div class="flex flex-wrap gap-4">
-                <x-button href="{{ route('contact.create') }}">Talk through a growth plan</x-button>
-                <x-button href="{{ route('services.index') }}" variant="secondary">Explore services</x-button>
-            </div>
+        <div class="flex flex-col gap-6">
+            <x-section-header
+                title="YOUR DIGITAL GROWTH SCORE"
+                description="Opening your result."
+            />
+            <x-button href="{{ route('audit.results', $audit) }}">See your score</x-button>
         </div>
     @endif
 </div>

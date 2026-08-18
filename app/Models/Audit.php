@@ -76,4 +76,14 @@ class Audit extends Model
     {
         return $this->hasMany(GrowthPlan::class);
     }
+
+    public function isComplete(): bool
+    {
+        return in_array($this->status, [AuditStatus::Completed, AuditStatus::Captured], true);
+    }
+
+    public function hasFullReport(): bool
+    {
+        return $this->status === AuditStatus::Captured;
+    }
 }

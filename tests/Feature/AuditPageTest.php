@@ -80,8 +80,12 @@ class AuditPageTest extends TestCase
                 ->call('submitAnswer');
         }
 
-        $component->assertSet('screen', 'complete');
-        $this->assertNotNull($audit->refresh()->overall_score);
-        $component->assertSee('YOUR DIGITAL GROWTH SCORE');
+        $audit->refresh();
+        $component->assertRedirect(route('audit.results', $audit));
+        $this->assertNotNull($audit->overall_score);
+
+        $this->get(route('audit.results', $audit))
+            ->assertOk()
+            ->assertSee('YOUR DIGITAL GROWTH SCORE', false);
     }
 }

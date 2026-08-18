@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreAuditLeadRequest;
 use App\Models\Audit;
+use App\Services\Growth\AuditDiagnosisService;
 use App\Services\Growth\GrowthAuditService;
+use App\Services\Growth\GrowthPlanService;
+use App\Services\Growth\RecommendationService;
+use App\Services\Leads\ContactLeadService;
 use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,11 +35,52 @@ class AuditController extends Controller
         return redirect()->route('audit.show', $audit);
     }
 
-    public function show(Audit $audit, Brand $brand): View
+    public function show(Audit $audit, Brand $brand): View|RedirectResponse
     {
+        if ($audit->isComplete()) {
+            return redirect()->route('audit.results', $audit);
+        }
+
         return view('pages.audit.show', [
             'brand' => $brand,
             'audit' => $audit,
         ]);
+    }
+
+    public function results(
+        Audit $audit,
+        Brand $brand,
+        AuditDiagnosisService $diagnosis,
+        RecommendationService $recommendations,
+    ): View {
+        abort_unless($audit->isComplete(), 404);
+
+        $audit->load(['industry', 'lead', 'growthPlans.items.service']);
+        $unlocked = $audit->hasFullReport();
+
+        return view('pages.audit.results', [
+            'brand' => $brand,
+            'audit' => $audit,
+            'diagnosis' => $diagnosis->for($audit),
+            'recommendations' => $unlocked ? $recommendations->forAudit($audit) : collect(),
+            'plan' => $unlocked ? $audit->growthPlans->first() : null,
+            'unlocked' => $unlocked,
+        ]);
+    }
+
+    public function capture(
+        StoreAuditLeadRequest $request,
+        Audit $audit,
+        ContactLeadService $leads,
+        GrowthPlanService $plans,
+    ): RedirectResponse {
+        abort_unless($audit->isComplete(), 404);
+
+        $lead = $leads->captureFromAudit($audit->load('lead'), $request->validated());
+        $plans->fromAudit($audit->fresh(), $lead);
+
+        return redirect()
+            ->route('audit.results', $audit)
+            ->with('status', 'Full growth plan unlocked.');
     }
 }

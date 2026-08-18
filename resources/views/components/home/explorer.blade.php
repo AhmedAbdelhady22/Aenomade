@@ -93,7 +93,7 @@
                             </template>
 
                             <div>
-                                <x-button href="#plan">{{ $brand->primaryCta() }}</x-button>
+                                <x-button href="{{ route('plan.create') }}">{{ $brand->primaryCta() }}</x-button>
                             </div>
                         </div>
                     </template>

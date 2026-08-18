@@ -132,7 +132,14 @@
                     <x-toast message="Plan saved. This is a status, not a blocker." />
                     <x-error-state title="Form error" message="Fix the highlighted fields and try again." />
                     <x-loading-state label="Loading state" />
-                    <x-radar-chart />
+                    <x-radar-chart :scores="[
+                        'digital-foundation' => 72,
+                        'discoverability' => 58,
+                        'brand-trust' => 64,
+                        'acquisition' => 41,
+                        'conversion' => 36,
+                        'retention-optimization' => 48,
+                    ]" />
                 </div>
 
                 <div class="max-w-xl">

@@ -6,6 +6,7 @@ use App\Http\Controllers\CaseStudyController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InsightController;
+use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProcessController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\WorkController;
@@ -35,4 +36,14 @@ Route::get('/audit', [AuditController::class, 'create'])->name('audit.create');
 Route::post('/audit', [AuditController::class, 'store'])
     ->middleware('throttle:public-forms')
     ->name('audit.store');
+Route::get('/audit/results/{audit}', [AuditController::class, 'results'])->name('audit.results');
+Route::post('/audit/results/{audit}/lead', [AuditController::class, 'capture'])
+    ->middleware('throttle:public-forms')
+    ->name('audit.lead');
 Route::get('/audit/{audit}', [AuditController::class, 'show'])->name('audit.show');
+
+Route::get('/plan', [PlanController::class, 'create'])->name('plan.create');
+Route::post('/plan', [PlanController::class, 'store'])
+    ->middleware('throttle:public-forms')
+    ->name('plan.store');
+Route::get('/plan/{growthPlan}', [PlanController::class, 'show'])->name('plan.show');

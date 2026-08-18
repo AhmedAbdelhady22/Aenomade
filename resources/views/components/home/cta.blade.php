@@ -10,7 +10,7 @@
             Start with the system: what to build, what to attract, how to convert, and how to grow. The plan builder is the working conversation — not a quiz that invents a strategy.
         </p>
         <div class="flex flex-wrap gap-4">
-            <x-button href="#needs">{{ $brand->primaryCta() }}</x-button>
+            <x-button href="{{ route('plan.create') }}">{{ $brand->primaryCta() }}</x-button>
             <x-button href="#work" variant="secondary">{{ $brand->secondaryCta() }}</x-button>
         </div>
     </x-container>

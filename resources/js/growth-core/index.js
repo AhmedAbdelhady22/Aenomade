@@ -49,8 +49,10 @@ export function bootGrowthCores() {
     const quality = growthCoreQuality();
 
     roots.forEach((root) => {
+        const intended = root.dataset.intendedState || root.dataset.state || 'idle';
+        root.dataset.intendedState = intended;
         root.dataset.quality = quality;
-        root.dataset.state = root.dataset.state || 'idle';
+        root.dataset.state = intended;
     });
 
     if (quality === 'none') {
@@ -63,6 +65,7 @@ export function bootGrowthCores() {
         }
 
         root.dataset.booted = 'true';
+        const intended = root.dataset.intendedState || 'idle';
         root.dataset.state = 'loading';
 
         import('./scene.js')
@@ -70,16 +73,16 @@ export function bootGrowthCores() {
                 try {
                     mountScene(root, quality);
                     if (root.dataset.state === 'loading') {
-                        root.dataset.state = 'idle';
+                        root.dataset.state = intended;
                     }
                 } catch {
                     root.dataset.booted = 'false';
-                    root.dataset.state = 'idle';
+                    root.dataset.state = intended;
                 }
             })
             .catch(() => {
                 root.dataset.booted = 'false';
-                root.dataset.state = 'idle';
+                root.dataset.state = intended;
             });
     };
 

@@ -10,7 +10,6 @@ use App\Models\AuditOption;
 use App\Models\AuditQuestion;
 use App\Models\Industry;
 use App\Services\Growth\GrowthAuditService;
-use App\Services\Growth\RecommendationService;
 use Illuminate\Support\Collection;
 use Livewire\Component;
 
@@ -24,12 +23,9 @@ class GrowthAudit extends Component
 
     private GrowthAuditService $audits;
 
-    private RecommendationService $recommendations;
-
-    public function boot(GrowthAuditService $audits, RecommendationService $recommendations): void
+    public function boot(GrowthAuditService $audits): void
     {
         $this->audits = $audits;
-        $this->recommendations = $recommendations;
     }
 
     public function mount(Audit $audit): void
@@ -126,18 +122,6 @@ class GrowthAudit extends Component
         return BusinessGoal::cases();
     }
 
-    /**
-     * @return Collection<int, array<string, mixed>>
-     */
-    public function prioritizedRecommendations(): Collection
-    {
-        if ($this->audit->status !== AuditStatus::Completed) {
-            return collect();
-        }
-
-        return $this->recommendations->forAudit($this->audit);
-    }
-
     public function render()
     {
         return view('livewire.growth-audit');
@@ -147,7 +131,8 @@ class GrowthAudit extends Component
     {
         $this->audit->refresh()->load(['industry', 'responses.option', 'responses.question.category']);
 
-        if ($this->audit->status === AuditStatus::Completed) {
+        if ($this->audit->status === AuditStatus::Completed || $this->audit->status === AuditStatus::Captured) {
+            $this->redirect(route('audit.results', $this->audit));
             $this->screen = 'complete';
 
             return;
@@ -179,6 +164,7 @@ class GrowthAudit extends Component
 
         if ($this->audits->nextQuestion($this->audit) === null) {
             $this->audit = $this->audits->complete($this->audit);
+            $this->redirect(route('audit.results', $this->audit));
             $this->screen = 'complete';
 
             return;

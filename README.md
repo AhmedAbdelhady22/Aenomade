@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1–5**: foundation, design system, homepage, core pages, and the Growth Audit engine. Later phases add audit results + plan builder, Filament CRM, SEO, and production hardening.
+This repository currently contains **Phase 1–6**: foundation, design system, homepage, core pages, the Growth Audit engine, audit results, and the growth plan builder. Later phases add Filament CRM, SEO, and production hardening.
 
 ## Stack
 
@@ -13,7 +13,7 @@ This repository currently contains **Phase 1–5**: foundation, design system, h
 - MySQL / MariaDB
 - Blade, Livewire, Alpine.js (via Livewire)
 - Tailwind CSS v4
-- GSAP (prepared, not cinematic yet)
+- GSAP (reveal, radar, and a short result sequence; cinematic only on `/audit/results/{id}`)
 - Filament 5 admin at `/admin`
 - PHPUnit
 - Vite
@@ -139,7 +139,8 @@ Services:
 - `App\Services\Growth\ContradictionService` — clarification instead of silent conflicts
 - `App\Services\Growth\GrowthScoreService` — category + overall + confidence
 - `App\Services\Growth\RecommendationService` — priority-ranked opportunities
-- `App\Services\Growth\GrowthPlanService` — Phase 6 stub
+- `App\Services\Growth\GrowthPlanService` — audit and builder plans; never invents pricing
+- `App\Services\Growth\AuditDiagnosisService` — strongest area, opportunity, risk
 
 ## Animation architecture
 
@@ -178,6 +179,8 @@ The homepage at `/` is the Phase 3 experience. Phase 4 adds crawlable core pages
 - `/work`, `/work/{slug}` — case studies (demo content labeled)
 - `/services`, `/services/{slug}` — service catalog
 - `/process`, `/about`, `/insights`, `/insights/{slug}`, `/contact`
+- `/audit`, `/audit/{id}`, `/audit/results/{id}` — growth audit and score
+- `/plan`, `/plan/{id}` — growth plan builder (custom strategy; no invented prices)
 
 Content is database-driven via content services. Do not invent client results.
 
@@ -219,4 +222,4 @@ PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MyS
 
 ## Phase status
 
-Phase 5 Growth Audit engine is in progress on `feature/phase-05-audit-engine`. Later phases must not be started until this branch is accepted.
+Phase 6 audit results and growth plan builder is in progress on `feature/phase-06-results-plan`. Later phases must not be started until this branch is accepted.
