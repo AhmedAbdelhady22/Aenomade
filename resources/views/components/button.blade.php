@@ -12,12 +12,12 @@
     $isDisabled = $disabled || $loading;
 
     $classes = match ($variant) {
-        'secondary' => 'border border-line bg-transparent text-ink hover:border-accent hover:text-accent',
-        'ghost' => 'bg-transparent text-ink-secondary hover:text-ink',
-        default => 'bg-accent text-background hover:bg-accent-hover',
+        'secondary' => 'border-b border-ink bg-transparent px-0 text-ink hover:border-accent hover:text-accent',
+        'ghost' => 'bg-transparent px-0 text-ink-secondary hover:text-ink',
+        default => 'bg-ink px-6 text-background hover:bg-accent hover:text-background',
     };
 
-    $base = 'inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 font-display text-sm font-semibold tracking-wide uppercase transition duration-micro ease-response';
+    $base = 'inline-flex min-h-11 items-center justify-center gap-2 py-3 font-sans text-sm font-medium tracking-[0.14em] uppercase transition duration-micro ease-response';
     $state = $isDisabled ? 'pointer-events-none opacity-50' : '';
 
     $analytics = $analyticsEvent ? [

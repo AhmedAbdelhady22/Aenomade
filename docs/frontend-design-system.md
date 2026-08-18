@@ -6,44 +6,40 @@ Replace the brand name in `config/brand.php` and site settings. Do not restyle c
 
 ## Personality
 
-Bold. Intelligent. Experimental. Premium. Technical.
+Editorial. Human. Precise. Expensive. A paper studio, not a neon dashboard.
 
-Avoid generic SaaS cards, heavy gradients, stock photography, and decorative 3D.
+Avoid generic SaaS cards, lime-on-black “AI agency” chrome, heavy gradients, and decorative 3D.
 
 ## Color
 
 | Token | Hex / value | Use |
 | --- | --- | --- |
-| `background` | `#08090B` | Page |
-| `surface` | `#101216` | Cards, panels |
-| `elevated` | `#17191E` | Inputs, raised chrome |
-| `ink` | `#F5F5F0` | Primary text |
-| `ink-secondary` | `#A7A9AF` | Supporting text |
-| `ink-muted` | `#686B72` | Captions |
-| `line` | `rgba(255,255,255,0.10)` | Borders |
-| `accent` | `#C8FF3D` | CTA, focus, emphasis |
-| `accent-hover` | `#D8FF72` | Accent hover |
-| `danger` | `#FF6B6B` | Errors |
+| `background` | `#F2EBE1` | Page |
+| `surface` | `#E8DFD2` | Quiet panels |
+| `elevated` | `#FFF8EE` | Inputs |
+| `ink` | `#1A1714` | Primary text, primary buttons, 3D |
+| `ink-secondary` | `#5E574E` | Supporting text |
+| `ink-muted` | `#8D867B` | Captions |
+| `line` | `rgba(26,23,20,0.14)` | Hairlines |
+| `accent` | `#D24A2C` | Rare emphasis, lock state |
+| `accent-hover` | `#B83D23` | Accent hover |
+| `danger` | `#B42318` | Errors |
 
-Lime is strategic. Do not make the whole site green.
+Oxide is rare. Primary actions are ink on paper. Do not wash the site in accent.
 
 ## Typography
 
-- **Space Grotesk** (`font-display`): heroes, headings, nav, numbers, buttons
-- **Inter** (`font-sans`): body, forms, supporting copy
-- **UI monospace** (`type-instrument`): metadata, indexes, diagnostic labels
+- **Fraunces** (`font-display`): heroes, titles, logo, nav. Italic is part of the voice.
+- **Inter** (`font-sans`): body, forms, buttons
+- **UI monospace** (`type-instrument`): indexes and scan labels only
 
 Utilities: `type-display`, `type-heading`, `type-overline`, `type-instrument`, plus `text-subheading`.
 
-Display type is oversized on purpose. Body stays readable. Lime is reserved for indexes, CTAs, and the growth loop — not gradient text.
-
-The central metaphor is **the growth loop**: BUILD → ATTRACT → CONVERT → GROW. Layout uses numbered index rows (`.index-row`) instead of repeating card grids. The hero Growth Core is a field the type sits in, not a boxed widget.
+The metaphor is **Signal Lock**: noise becomes a readable operating system. The Growth Core is four incomplete axes plus a scanning line — not a torus.
 
 ## Shape
 
-Cards, buttons, and fields are sharp. Do not add large border-radius.
-
-A 72px system grid (`.bg-system-grid`) is available for sections that need structure.
+Sharp corners. Hairlines. No glass.
 
 ## Motion
 
@@ -51,33 +47,22 @@ A 72px system grid (`.bg-system-grid`) is available for sections that need struc
 | --- | --- | --- |
 | Response / micro | 150–250ms | Hover, focus, press |
 | UI | 300–500ms | Nav, menus, state |
-| Section / reveal | 600–1000ms | `data-reveal` |
-| Cinematic | ≤ ~2s | Later phases only, when justified |
+| Section / reveal | 900–1250ms | `data-reveal` clip/shift |
+| Scene | ≤ ~1.6s | Hero lock, audit |
 
-GSAP lives in `resources/js/motion/index.js`. Blade does not contain timelines.
+GSAP lives in `resources/js/motion/index.js`. Work pages stay mostly still.
 
 `prefers-reduced-motion` disables GSAP and the custom cursor.
 
 ## Cursor
 
-Desktop, fine-pointer only. States: `default`, `link`, `view`, `drag`, `explore`.
-
-Set `data-cursor-state` when the default “link” mapping is wrong. The cursor is never required for function.
+Desktop, fine-pointer only. Ink dot with mix-blend. Never required for function.
 
 ## Components
 
 Blade components in `resources/views/components/`.
 
-Required states to preserve when editing:
-
-- Button: default, hover, focus, disabled, loading
-- Fields: default, focus, error, disabled, hint
-- Navigation: initial transparent, scrolled surface, mobile menu, Escape to close
-- Modal: overlay, Escape, close control, labelled dialog
-
 Gallery (local/testing only, noindex): `/design-system`. Production returns 404.
-
-Homepage sections live in `resources/views/components/home/`. Growth Core: `<x-growth-core />` with an SVG fallback when WebGL is not used.
 
 ## Accessibility
 

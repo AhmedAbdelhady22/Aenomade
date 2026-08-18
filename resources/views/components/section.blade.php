@@ -1,3 +1,3 @@
-<section {{ $attributes->merge(['class' => 'py-20 sm:py-28']) }}>
+<section {{ $attributes->merge(['class' => 'py-24 sm:py-36']) }}>
     {{ $slot }}
 </section>

@@ -1,18 +1,18 @@
 <x-layouts.public :seo="$seo">
-    <div class="bg-system-grid">
+    <div>
         <x-section>
             <x-container class="flex flex-col gap-6">
-                <x-badge variant="accent">Phase 2</x-badge>
-                <h1 class="type-display max-w-4xl text-ink" data-reveal>Visual language</h1>
+                <p class="type-instrument">Studio language</p>
+                <h1 class="type-display max-w-4xl italic text-ink" data-reveal>Visual language</h1>
                 <p class="max-w-2xl text-lg leading-relaxed text-ink-secondary" data-reveal>
-                    Bold growth. Experimental digital. Controlled geometry. Lime is an accent, not a wash.
+                    Paper, ink, and a rare oxide lock. Type is the architecture. The signal is not decoration.
                 </p>
             </x-container>
         </x-section>
 
         <x-section class="border-t border-line">
             <x-container class="flex flex-col gap-10">
-                <x-section-header eyebrow="Color" title="Surfaces and accent" description="Use the lime token for actions, focus, and emphasis only." />
+                <x-section-header eyebrow="Color" title="Paper and ink" description="Oxide is rare. Primary actions are ink on paper." />
                 <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
                     @foreach ([
                         ['Background', 'bg-background', 'border-line'],
@@ -37,9 +37,9 @@
 
         <x-section class="border-t border-line">
             <x-container class="flex flex-col gap-10">
-                <x-section-header eyebrow="Typography" title="Editorial, not template." description="Space Grotesk for headlines, navigation, numbers, and buttons. Inter for body and forms." />
+                <x-section-header eyebrow="Typography" title="Editorial, not template." description="Fraunces for headlines, navigation, and the wordmark. Inter for body and forms." />
                 <div class="flex flex-col gap-8">
-                    <p class="type-display">Turn attention into customers.</p>
+                    <p class="type-display italic">Turn attention into customers.</p>
                     <p class="type-heading">Growth is a system.</p>
                     <p class="font-display text-subheading text-ink">Build. Attract. Convert. Grow.</p>
                     <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
