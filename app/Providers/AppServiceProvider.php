@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Models\Lead;
+use App\Models\SiteSetting;
 use App\Observers\LeadObserver;
+use App\Observers\SiteSettingObserver;
 use App\Support\Brand;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -29,5 +31,6 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Lead::observe(LeadObserver::class);
+        SiteSetting::observe(SiteSettingObserver::class);
     }
 }

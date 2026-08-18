@@ -37,6 +37,7 @@ class CaseStudyInfolist
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('visual_work')
+                    ->listWithLineBreaks()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 IconEntry::make('is_featured')

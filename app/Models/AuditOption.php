@@ -24,6 +24,9 @@ class AuditOption extends Model
     use HasFactory;
 
     /**
+     * `skip_category` is stored for a possible future overlay. Question
+     * visibility today uses AuditQuestion dependency rules, not this flag.
+     *
      * @var array<string, mixed>
      */
     protected $attributes = [

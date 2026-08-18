@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AuditQuestions\Schemas;
 
 use App\Enums\QuestionType;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -18,6 +19,11 @@ class AuditQuestionForm
                 TextInput::make('audit_category_id')
                     ->required()
                     ->numeric(),
+                TextInput::make('key')
+                    ->required()
+                    ->maxLength(120)
+                    ->unique(ignoreRecord: true)
+                    ->helperText('Stable identifier used by contradiction logic, analytics, and question flow.'),
                 TextInput::make('question')
                     ->required(),
                 Textarea::make('help_text')
@@ -36,8 +42,8 @@ class AuditQuestionForm
                     ->default(null),
                 TextInput::make('depends_on_operator')
                     ->default(null),
-                Textarea::make('depends_on_value')
-                    ->default(null)
+                TagsInput::make('depends_on_value')
+                    ->helperText('Option values that satisfy this dependency, such as no or yes.')
                     ->columnSpanFull(),
                 TextInput::make('weight')
                     ->required()

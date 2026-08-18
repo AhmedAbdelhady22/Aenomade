@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Services\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -32,11 +33,13 @@ class ServiceForm
                 Textarea::make('solution')
                     ->default(null)
                     ->columnSpanFull(),
-                Textarea::make('deliverables')
-                    ->default(null)
+                TagsInput::make('deliverables')
+                    ->helperText('Short items shown as tags on the public service page.')
+                    ->reorderable()
                     ->columnSpanFull(),
-                Textarea::make('process')
-                    ->default(null)
+                TagsInput::make('process')
+                    ->helperText('Ordered steps shown as a numbered list on the public service page.')
+                    ->reorderable()
                     ->columnSpanFull(),
                 Toggle::make('featured')
                     ->required(),

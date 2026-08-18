@@ -21,6 +21,8 @@ class AuditQuestionsTable
                     ->sortable(),
                 TextColumn::make('question')
                     ->searchable(),
+                TextColumn::make('key')
+                    ->searchable(),
                 TextColumn::make('type')
                     ->badge()
                     ->searchable(),

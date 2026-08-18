@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\AuditOptions\Schemas;
 
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
 class AuditOptionForm
@@ -26,8 +25,6 @@ class AuditOptionForm
                     ->required()
                     ->numeric()
                     ->default(0.0),
-                Toggle::make('skip_category')
-                    ->required(),
                 TextInput::make('sort_order')
                     ->required()
                     ->numeric()

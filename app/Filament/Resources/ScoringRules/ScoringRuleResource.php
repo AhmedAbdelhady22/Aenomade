@@ -29,6 +29,13 @@ class ScoringRuleResource extends Resource
 
     protected static ?string $model = ScoringRule::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
+    public static function canViewAny(): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ScoringRuleForm::configure($schema);

@@ -14,6 +14,8 @@ class AuditQuestionInfolist
             ->components([
                 TextEntry::make('audit_category_id')
                     ->numeric(),
+                TextEntry::make('key')
+                    ->placeholder('-'),
                 TextEntry::make('question'),
                 TextEntry::make('help_text')
                     ->placeholder('-')
@@ -31,6 +33,7 @@ class AuditQuestionInfolist
                 TextEntry::make('depends_on_operator')
                     ->placeholder('-'),
                 TextEntry::make('depends_on_value')
+                    ->listWithLineBreaks()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('weight')

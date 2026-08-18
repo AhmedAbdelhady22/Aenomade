@@ -35,8 +35,10 @@ class GrowthPlanForm
                     ->default(null),
                 TextInput::make('timeline')
                     ->default(null),
-                TextInput::make('digital_presence')
-                    ->default(null),
+                Textarea::make('digital_presence')
+                    ->default(null)
+                    ->maxLength(2000)
+                    ->columnSpanFull(),
                 Toggle::make('custom_strategy_required')
                     ->required(),
             ]);

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\CaseStudies\Schemas;
 
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -42,8 +43,9 @@ class CaseStudyForm
                 Textarea::make('lessons')
                     ->default(null)
                     ->columnSpanFull(),
-                Textarea::make('visual_work')
-                    ->default(null)
+                TagsInput::make('visual_work')
+                    ->helperText('Optional list of visual-work labels or asset references.')
+                    ->reorderable()
                     ->columnSpanFull(),
                 Toggle::make('is_featured')
                     ->required(),

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\AuditOptions\Schemas;
 
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Schema;
 
@@ -21,8 +20,6 @@ class AuditOptionInfolist
                     ->placeholder('-'),
                 TextEntry::make('confidence_modifier')
                     ->numeric(),
-                IconEntry::make('skip_category')
-                    ->boolean(),
                 TextEntry::make('sort_order')
                     ->numeric(),
                 TextEntry::make('created_at')

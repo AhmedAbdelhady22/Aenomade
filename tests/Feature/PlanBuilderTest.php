@@ -64,4 +64,24 @@ class PlanBuilderTest extends TestCase
         $this->assertTrue($plan->custom_strategy_required);
         $this->assertNull($plan->items()->whereNotNull('title')->where('title', 'like', '%$%')->first());
     }
+
+    public function test_digital_presence_near_the_validation_maximum_is_stored(): void
+    {
+        $presence = str_repeat('a', 2000);
+
+        $response = $this->post(route('plan.store'), [
+            'goal' => BusinessGoal::MoreLeads->value,
+            'business_stage' => BusinessStage::OnlineNotGrowing->value,
+            'budget_range' => BudgetRange::Growth->value,
+            'timeline' => '90_days',
+            'digital_presence' => $presence,
+        ]);
+
+        $plan = GrowthPlan::query()->latest('id')->first();
+
+        $this->assertNotNull($plan);
+        $response->assertRedirect(route('plan.show', $plan));
+        $this->assertSame(2000, mb_strlen((string) $plan->digital_presence));
+        $this->assertSame($presence, $plan->digital_presence);
+    }
 }

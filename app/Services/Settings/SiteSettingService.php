@@ -8,6 +8,10 @@ use Illuminate\Support\Facades\Schema;
 
 class SiteSettingService
 {
+    public const CACHE_KEY = 'site_settings';
+
+    public const CACHE_TTL = 3600;
+
     public function get(string $key, mixed $default = null): mixed
     {
         $settings = $this->all();
@@ -24,7 +28,7 @@ class SiteSettingService
             return [];
         }
 
-        return Cache::remember('site_settings', 3600, function (): array {
+        return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function (): array {
             return SiteSetting::query()
                 ->orderBy('id')
                 ->get()
@@ -37,7 +41,7 @@ class SiteSettingService
 
     public function forgetCache(): void
     {
-        Cache::forget('site_settings');
+        Cache::forget(self::CACHE_KEY);
     }
 
     private function tableReady(): bool

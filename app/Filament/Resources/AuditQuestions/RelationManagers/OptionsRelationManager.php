@@ -8,10 +8,8 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -35,7 +33,6 @@ class OptionsRelationManager extends RelationManager
                 TextInput::make('sort_order')
                     ->numeric()
                     ->default(0),
-                Toggle::make('skip_category'),
             ]);
     }
 
@@ -50,8 +47,6 @@ class OptionsRelationManager extends RelationManager
                 TextColumn::make('value'),
                 TextColumn::make('score')
                     ->sortable(),
-                IconColumn::make('skip_category')
-                    ->boolean(),
                 TextColumn::make('sort_order')
                     ->sortable(),
             ])

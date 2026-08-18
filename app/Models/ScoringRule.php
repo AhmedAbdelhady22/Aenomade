@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Reserved for a future admin-configurable scoring overlay.
+ *
+ * The live audit engine scores from option scores, question weights, and
+ * industry category overrides. GrowthScoreService does not read this model.
+ */
 #[Fillable([
     'audit_category_id',
     'audit_question_id',

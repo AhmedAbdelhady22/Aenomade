@@ -88,6 +88,17 @@ Default local Filament login after seeding:
 
 Never use the local fallback in staging or production. The seeder assigns `is_admin` through trusted server-side assignment — it is not mass-assignable.
 
+### Admin configuration that is not live
+
+The scoring engine uses option scores, question weights, category weights, industry overrides, and question dependency rules (`depends_on_*`).
+
+These stored fields are **not** read by `GrowthScoreService` or `QuestionFlowService`:
+
+- `scoring_rules` — reserved for a future overlay. The Filament Scoring Rules resource is hidden and inaccessible so it cannot be mistaken for a live control.
+- `audit_options.skip_category` — reserved. Question skipping today uses dependency rules, not this flag. The toggle is hidden from option forms.
+
+Do not re-enable those UIs until the engine actually consumes the data.
+
 ## Database
 
 Migrations live in `database/migrations`. Run:

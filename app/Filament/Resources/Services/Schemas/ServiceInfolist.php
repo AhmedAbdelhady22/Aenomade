@@ -27,9 +27,11 @@ class ServiceInfolist
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('deliverables')
+                    ->listWithLineBreaks()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 TextEntry::make('process')
+                    ->listWithLineBreaks()
                     ->placeholder('-')
                     ->columnSpanFull(),
                 IconEntry::make('featured')

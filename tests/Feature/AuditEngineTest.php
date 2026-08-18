@@ -10,6 +10,7 @@ use App\Models\Audit;
 use App\Models\AuditOption;
 use App\Models\AuditQuestion;
 use App\Models\AuditResponse;
+use App\Models\ScoringRule;
 use App\Services\Growth\GrowthAuditService;
 use App\Services\Growth\QuestionFlowService;
 use App\Services\Growth\RecommendationService;
@@ -66,6 +67,41 @@ class AuditEngineTest extends TestCase
         $this->assertSame(ScoreLabel::fromScore((float) $first->overall_score), $first->score_label);
         $this->assertSame(AuditStatus::Completed, $first->status);
         $this->assertNotNull($first->confidence_score);
+    }
+
+    public function test_scoring_rules_do_not_change_live_scores(): void
+    {
+        $audits = app(GrowthAuditService::class);
+        $baseline = $this->completeWithLowFoundation($audits);
+
+        ScoringRule::factory()->create([
+            'score_impact' => 99,
+            'is_active' => true,
+        ]);
+
+        $withRules = $this->completeWithLowFoundation($audits);
+
+        $this->assertSame($baseline->overall_score, $withRules->overall_score);
+        $this->assertSame($baseline->category_scores, $withRules->category_scores);
+    }
+
+    public function test_skip_category_does_not_hide_questions(): void
+    {
+        $audits = app(GrowthAuditService::class);
+        $audit = $this->profiledAudit($audits);
+
+        AuditOption::query()
+            ->whereHas('question', fn ($query) => $query->where('key', 'has-website'))
+            ->where('value', 'yes')
+            ->update(['skip_category' => true]);
+
+        $this->answer($audits, $audit, 'has-website', 'yes');
+
+        $visibleKeys = app(QuestionFlowService::class)
+            ->visibleQuestions($audit)
+            ->pluck('key');
+
+        $this->assertTrue($visibleKeys->contains('website-quality'));
     }
 
     public function test_contradiction_requires_clarification(): void
