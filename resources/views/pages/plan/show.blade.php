@@ -34,14 +34,14 @@
                 </p>
             @endif
 
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="flex flex-col">
                 @foreach ($plan->items as $item)
-                    <article class="border border-line bg-surface p-6">
-                        <p class="type-overline text-accent">{{ $item->phase?->headline() }}</p>
+                    <article class="index-row">
+                        <p class="type-instrument text-accent">{{ $item->phase?->headline() }}</p>
                         <h2 class="mt-3 font-display text-xl text-ink">{{ $item->title }}</h2>
                         <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ $item->description }}</p>
                         @if ($item->service)
-                            <p class="mt-4 text-xs uppercase tracking-widest text-ink-muted">{{ $item->service->name }}</p>
+                            <p class="mt-4 type-instrument">{{ $item->service->name }}</p>
                         @endif
                     </article>
                 @endforeach

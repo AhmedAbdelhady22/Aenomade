@@ -6,7 +6,10 @@
 
 <div class="flex flex-col gap-10">
     @if ($screen !== 'complete')
-        <x-progress-bar :value="$progress['current']" :max="$progress['total']" label="Audit progress" />
+        <div class="flex flex-col gap-3">
+            <p class="type-instrument text-accent">Analyzing the operating system</p>
+            <x-progress-bar :value="$progress['current']" :max="$progress['total']" label="System scan" />
+        </div>
     @endif
 
     @if ($screen === 'industry')
@@ -16,12 +19,12 @@
                 title="What kind of business is this?"
                 description="Industry profiles adjust scoring weights. We do not invent a generic template for every market."
             />
-            <div class="grid gap-3 sm:grid-cols-2" role="group" aria-label="Industry">
+            <div class="flex flex-col" role="group" aria-label="Industry">
                 @foreach ($this->industries() as $industry)
                     <button
                         type="button"
                         wire:click="chooseIndustry('{{ $industry->slug }}')"
-                        class="min-h-14 border border-line bg-surface px-4 py-3 text-left font-display text-sm uppercase tracking-widest text-ink-secondary transition duration-micro hover:border-accent hover:text-ink"
+                        class="index-row min-h-14 font-display text-sm uppercase tracking-widest text-ink-secondary hover:text-ink"
                     >
                         {{ $industry->name }}
                     </button>
@@ -37,12 +40,12 @@
                 title="Where are you right now?"
                 description="Stage changes which leaks matter first."
             />
-            <div class="flex flex-col gap-3" role="group" aria-label="Business stage">
+            <div class="flex flex-col" role="group" aria-label="Business stage">
                 @foreach ($this->stages() as $stage)
                     <button
                         type="button"
                         wire:click="chooseStage('{{ $stage->value }}')"
-                        class="min-h-14 border border-line bg-surface px-4 py-3 text-left font-display text-sm uppercase tracking-widest text-ink-secondary transition duration-micro hover:border-accent hover:text-ink"
+                        class="index-row min-h-14 font-display text-sm uppercase tracking-widest text-ink-secondary hover:text-ink"
                     >
                         {{ $stage->label() }}
                     </button>
@@ -58,12 +61,12 @@
                 title="What's your biggest goal?"
                 description="The engine uses this to prioritize recommendations — not to sell every service."
             />
-            <div class="flex flex-col gap-3" role="group" aria-label="Primary goal">
+            <div class="flex flex-col" role="group" aria-label="Primary goal">
                 @foreach ($this->goals() as $goal)
                     <button
                         type="button"
                         wire:click="chooseGoal('{{ $goal->value }}')"
-                        class="min-h-14 border border-line bg-surface px-4 py-3 text-left font-display text-sm uppercase tracking-widest text-ink-secondary transition duration-micro hover:border-accent hover:text-ink"
+                        class="index-row min-h-14 font-display text-sm uppercase tracking-widest text-ink-secondary hover:text-ink"
                     >
                         {{ $goal->label() }}
                     </button>
@@ -80,15 +83,15 @@
                 <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">{{ $question->help_text }}</p>
             @endif
 
-            <div class="flex flex-col gap-3" role="radiogroup" aria-label="{{ $question->question }}">
+            <div class="flex flex-col" role="radiogroup" aria-label="{{ $question->question }}">
                 @foreach ($question->options as $option)
                     <button
                         type="button"
                         wire:click="selectOption({{ $option->id }})"
-                        class="min-h-14 border px-4 py-3 text-left transition duration-micro"
+                        class="index-row min-h-14 text-left"
                         @class([
-                            'border-accent bg-elevated text-ink' => $selectedOptionId === $option->id,
-                            'border-line bg-surface text-ink-secondary hover:text-ink' => $selectedOptionId !== $option->id,
+                            'is-active text-ink' => $selectedOptionId === $option->id,
+                            'text-ink-secondary hover:text-ink' => $selectedOptionId !== $option->id,
                         ])
                         role="radio"
                         aria-checked="{{ $selectedOptionId === $option->id ? 'true' : 'false' }}"
@@ -115,18 +118,18 @@
                 title="These answers do not add up."
                 :description="$conflict['prompt']"
             />
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col">
                 <button
                     type="button"
                     wire:click="keepAnswer('{{ $conflict['when_key'] }}')"
-                    class="min-h-14 border border-line bg-surface px-4 py-3 text-left text-sm text-ink-secondary transition duration-micro hover:border-accent hover:text-ink"
+                    class="index-row min-h-14 text-left text-sm text-ink-secondary hover:text-ink"
                 >
                     Keep: {{ $conflict['when_question']?->question }}
                 </button>
                 <button
                     type="button"
                     wire:click="keepAnswer('{{ $conflict['conflicts_key'] }}')"
-                    class="min-h-14 border border-line bg-surface px-4 py-3 text-left text-sm text-ink-secondary transition duration-micro hover:border-accent hover:text-ink"
+                    class="index-row min-h-14 text-left text-sm text-ink-secondary hover:text-ink"
                 >
                     Keep: {{ $conflict['conflicts_question']?->question }}
                 </button>

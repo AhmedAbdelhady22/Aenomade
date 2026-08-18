@@ -49,21 +49,21 @@
                     </form>
                 </div>
             @else
-                <div class="grid gap-6 md:grid-cols-3" data-result-step>
-                    <article class="border border-line bg-surface p-6">
-                        <p class="type-overline text-accent">Strongest area</p>
-                        <h2 class="mt-3 font-display text-xl text-ink">{{ $diagnosis['strongest']['name'] }}</h2>
-                        <p class="mt-2 text-sm text-ink-muted">{{ (int) $diagnosis['strongest']['score'] }}/100</p>
+                <div class="flex flex-col" data-result-step>
+                    <article class="index-row grid gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:items-baseline">
+                        <p class="type-instrument text-accent">Strongest area</p>
+                        <h2 class="font-display text-xl text-ink">{{ $diagnosis['strongest']['name'] }}</h2>
+                        <p class="type-instrument">{{ (int) $diagnosis['strongest']['score'] }}/100</p>
                     </article>
-                    <article class="border border-line bg-surface p-6">
-                        <p class="type-overline text-accent">Biggest opportunity</p>
-                        <h2 class="mt-3 font-display text-xl text-ink">{{ $diagnosis['opportunity']['name'] }}</h2>
-                        <p class="mt-2 text-sm text-ink-muted">{{ (int) $diagnosis['opportunity']['score'] }}/100</p>
+                    <article class="index-row grid gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:items-baseline">
+                        <p class="type-instrument text-accent">Biggest opportunity</p>
+                        <h2 class="font-display text-xl text-ink">{{ $diagnosis['opportunity']['name'] }}</h2>
+                        <p class="type-instrument">{{ (int) $diagnosis['opportunity']['score'] }}/100</p>
                     </article>
-                    <article class="border border-line bg-surface p-6">
-                        <p class="type-overline text-accent">Biggest risk</p>
-                        <h2 class="mt-3 font-display text-xl text-ink">{{ $diagnosis['risk']['name'] }}</h2>
-                        <p class="mt-2 text-sm text-ink-muted">{{ (int) $diagnosis['risk']['score'] }}/100</p>
+                    <article class="index-row grid gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:items-baseline">
+                        <p class="type-instrument text-accent">Biggest risk</p>
+                        <h2 class="font-display text-xl text-ink">{{ $diagnosis['risk']['name'] }}</h2>
+                        <p class="type-instrument">{{ (int) $diagnosis['risk']['score'] }}/100</p>
                     </article>
                 </div>
 
@@ -72,7 +72,7 @@
                         title="Category scores"
                         description="Six dimensions. Weighted by industry when a profile applies."
                     />
-                    <div class="grid gap-4 md:grid-cols-2">
+                    <div class="flex flex-col gap-6">
                         @foreach ($diagnosis['categories'] as $category)
                             <x-progress-bar
                                 :value="(int) round($category['score'])"
@@ -89,8 +89,8 @@
                             description="Highest-impact next steps from this audit. Not every service."
                         />
                         @foreach ($recommendations as $item)
-                            <article class="border border-line bg-surface p-6">
-                                <p class="type-overline text-accent">{{ $item['recommendation']->category?->name }}</p>
+                            <article class="index-row">
+                                <p class="type-instrument text-accent">{{ $item['recommendation']->category?->name }}</p>
                                 <h3 class="mt-3 font-display text-xl text-ink">{{ $item['recommendation']->title }}</h3>
                                 <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ $item['recommendation']->summary }}</p>
                             </article>
@@ -104,10 +104,10 @@
                             title="Growth path"
                             description="{{ $plan->summary }}"
                         />
-                        <div class="grid gap-4 md:grid-cols-2">
+                        <div class="flex flex-col">
                             @foreach ($plan->items as $item)
-                                <article class="border border-line bg-surface p-6">
-                                    <p class="type-overline text-accent">{{ $item->phase?->headline() }}</p>
+                                <article class="index-row">
+                                    <p class="type-instrument text-accent">{{ $item->phase?->headline() }}</p>
                                     <h3 class="mt-3 font-display text-xl text-ink">{{ $item->title }}</h3>
                                     <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ $item->description }}</p>
                                 </article>

@@ -28,7 +28,7 @@
                 </dl>
             </div>
 
-            <div class="border border-line bg-surface p-6 sm:p-8" data-reveal>
+            <div class="border-t border-line pt-8" data-reveal>
                 @if (session('status'))
                     <x-toast class="mb-6">{{ session('status') }}</x-toast>
                 @endif

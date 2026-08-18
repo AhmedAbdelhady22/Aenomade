@@ -12,7 +12,7 @@
     $rings = [25, 50, 75, 100];
 @endphp
 
-<figure {{ $attributes->class(['border border-line bg-surface p-6'])->merge(['data-radar' => '']) }} aria-label="Growth score radar">
+<figure {{ $attributes->class(['border-t border-line py-6'])->merge(['data-radar' => '']) }} aria-label="Growth score radar">
     <svg viewBox="0 0 200 200" class="mx-auto h-64 w-64 text-accent" role="img">
         <title>Digital growth score across six dimensions</title>
         @foreach ($rings as $ring)
