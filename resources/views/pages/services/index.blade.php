@@ -6,17 +6,17 @@
     />
 
     <x-section>
-        <x-container class="flex flex-col gap-12">
+        <x-container class="flex flex-col gap-16">
             @foreach ($categories as $category)
-                <section class="flex flex-col gap-6" data-reveal>
+                <section class="flex flex-col" data-reveal="shift" data-layer="{{ $category->slug }}">
                     <x-section-header
                         :eyebrow="$category->name"
                         :title="$category->tagline"
                         :description="$category->description"
                     />
-                    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div class="mt-8 flex flex-col">
                         @foreach ($category->services as $service)
-                            <x-service-card :service="$service" />
+                            <x-service-card :service="$service" :index="$loop->iteration" />
                         @endforeach
                     </div>
                 </section>

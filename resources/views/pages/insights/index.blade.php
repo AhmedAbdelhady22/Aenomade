@@ -6,13 +6,13 @@
     />
 
     <x-section>
-        <x-container class="flex flex-col gap-10">
+        <x-container class="flex flex-col">
             @if ($posts->isEmpty())
                 <p class="text-sm text-ink-secondary" data-reveal>Published insights will appear here.</p>
             @else
-                <div class="grid gap-6 md:grid-cols-2" data-reveal>
+                <div class="flex flex-col" data-reveal="shift">
                     @foreach ($posts as $post)
-                        <x-blog-post-card :post="$post" />
+                        <x-blog-post-card :post="$post" :index="$loop->iteration" />
                     @endforeach
                 </div>
             @endif

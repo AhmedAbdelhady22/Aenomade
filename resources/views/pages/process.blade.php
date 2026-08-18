@@ -7,12 +7,14 @@
 
     <x-section>
         <x-container>
-            <ol class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ol class="flex flex-col" data-reveal="shift">
                 @foreach ($stages as $stage)
-                    <li class="border border-line bg-surface p-6" data-reveal>
+                    <li class="index-row grid gap-3 sm:grid-cols-[3.5rem_minmax(0,1fr)] sm:items-baseline">
                         <p class="type-overline text-accent">{{ $stage['number'] }}</p>
-                        <h2 class="mt-4 font-display text-xl text-ink">{{ $stage['name'] }}</h2>
-                        <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ $stage['body'] }}</p>
+                        <div>
+                            <h2 class="font-display text-xl text-ink">{{ $stage['name'] }}</h2>
+                            <p class="mt-3 text-sm leading-relaxed text-ink-secondary">{{ $stage['body'] }}</p>
+                        </div>
                     </li>
                 @endforeach
             </ol>
