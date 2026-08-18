@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'audit_category_id',
+    'key',
     'question',
     'help_text',
     'type',

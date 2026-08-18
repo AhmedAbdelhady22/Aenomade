@@ -8,12 +8,12 @@
             <x-section-header
                 eyebrow="Growth audit"
                 title="HOW STRONG IS YOUR DIGITAL PRESENCE?"
-                description="A scored look at foundation, acquisition, conversion, and measurement — not a generic website checklist. The full diagnostic ships next; start by mapping the system."
+                description="A scored look at foundation, acquisition, conversion, and measurement — not a generic website checklist. No email required to start."
             />
         </div>
         <div class="flex flex-col gap-4" data-reveal>
-            <x-button href="#plan">{{ $brand->primaryCta() }}</x-button>
-            <p class="text-sm text-ink-muted">No fake scores. The audit only reports what it can measure.</p>
+            <x-button href="{{ route('audit.create') }}">Start my audit →</x-button>
+            <p class="text-sm text-ink-muted">No fake scores. The audit only reports what you tell it.</p>
         </div>
     </x-container>
 </x-section>

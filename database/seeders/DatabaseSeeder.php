@@ -17,8 +17,10 @@ class DatabaseSeeder extends Seeder
             IndustrySeeder::class,
             ServiceSeeder::class,
             AuditCategorySeeder::class,
+            AuditQuestionSeeder::class,
             DemoContentSeeder::class,
             BlogPostSeeder::class,
+            RecommendationSeeder::class,
         ]);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CaseStudyController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\HomeController;
@@ -29,3 +30,9 @@ Route::get('/contact', [ContactController::class, 'create'])->name('contact.crea
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:public-forms')
     ->name('contact.store');
+
+Route::get('/audit', [AuditController::class, 'create'])->name('audit.create');
+Route::post('/audit', [AuditController::class, 'store'])
+    ->middleware('throttle:public-forms')
+    ->name('audit.store');
+Route::get('/audit/{audit}', [AuditController::class, 'show'])->name('audit.show');

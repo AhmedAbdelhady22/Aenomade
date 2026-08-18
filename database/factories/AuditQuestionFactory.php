@@ -18,6 +18,7 @@ class AuditQuestionFactory extends Factory
     public function definition(): array
     {
         return [
+            'key' => fake()->unique()->slug(2),
             'audit_category_id' => AuditCategory::factory(),
             'question' => fake()->sentence().'?',
             'help_text' => fake()->sentence(),

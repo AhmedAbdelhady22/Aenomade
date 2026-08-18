@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1: Foundation**, **Phase 2: Visual Design System**, **Phase 3: Homepage + Growth Core**, and **Phase 4: Core Pages**. Later phases add the audit engine, plans, full CRM resources, SEO, and production hardening.
+This repository currently contains **Phase 1–5**: foundation, design system, homepage, core pages, and the Growth Audit engine. Later phases add audit results + plan builder, Filament CRM, SEO, and production hardening.
 
 ## Stack
 
@@ -123,12 +123,23 @@ Score labels (deterministic):
 | 70–84 | Strong Foundation |
 | 85–100 | Growth Ready |
 
-The audit engine, conditional questions, contradiction checks, and recommendation priority model are Phase 5–6. Service stubs:
+The audit engine lives on `/audit`. Questions, weights, and recommendations are database-driven. Scoring is deterministic.
 
-- `App\Services\Growth\GrowthAuditService`
-- `App\Services\Growth\GrowthScoreService`
-- `App\Services\Growth\RecommendationService`
-- `App\Services\Growth\GrowthPlanService`
+| Score | Label |
+| --- | --- |
+| 0–39 | Needs Attention |
+| 40–69 | Growth Opportunity |
+| 70–84 | Strong Foundation |
+| 85–100 | Growth Ready |
+
+Services:
+
+- `App\Services\Growth\GrowthAuditService` — start, answer, skip, complete
+- `App\Services\Growth\QuestionFlowService` — conditional visibility
+- `App\Services\Growth\ContradictionService` — clarification instead of silent conflicts
+- `App\Services\Growth\GrowthScoreService` — category + overall + confidence
+- `App\Services\Growth\RecommendationService` — priority-ranked opportunities
+- `App\Services\Growth\GrowthPlanService` — Phase 6 stub
 
 ## Animation architecture
 
@@ -208,4 +219,4 @@ PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MyS
 
 ## Phase status
 
-Phase 4 core pages are in progress on `feature/phase-04-core-pages`. Later phases must not be started until this branch is accepted.
+Phase 5 Growth Audit engine is in progress on `feature/phase-05-audit-engine`. Later phases must not be started until this branch is accepted.
