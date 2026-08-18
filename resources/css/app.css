@@ -113,7 +113,86 @@
 
     .growth-core--field {
         border: 0;
-        background: radial-gradient(circle at 58% 42%, rgb(210 74 44 / 0.08), transparent 46%);
+        background: transparent;
+    }
+
+    .studio-grain {
+        opacity: 0.18;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+        background-size: 180px 180px;
+    }
+
+    .studio-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(42px);
+        opacity: 0.55;
+    }
+
+    .studio-blob--a {
+        width: 42%;
+        height: 48%;
+        left: 12%;
+        top: 18%;
+        background: #d2bea0;
+    }
+
+    .studio-blob--b {
+        width: 36%;
+        height: 40%;
+        right: 8%;
+        top: 28%;
+        background: #8c937d;
+    }
+
+    .studio-blob--c {
+        width: 28%;
+        height: 32%;
+        left: 38%;
+        bottom: 16%;
+        background: rgb(210 74 44 / 0.35);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .studio-blob--a {
+            animation: studio-drift 18s ease-in-out infinite;
+        }
+
+        .studio-blob--b {
+            animation: studio-drift 22s ease-in-out infinite reverse;
+        }
+
+        .studio-blob--c {
+            animation: studio-drift 16s ease-in-out infinite;
+        }
+    }
+
+    @keyframes studio-drift {
+        0%,
+        100% {
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        50% {
+            transform: translate3d(4%, -6%, 0) scale(1.08);
+        }
+    }
+
+    .split-word {
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .split-clip {
+        display: inline-block;
+        overflow: hidden;
+        vertical-align: bottom;
+    }
+
+    .split-char {
+        display: inline-block;
+        will-change: transform;
     }
 
     .growth-core-core-ring {

@@ -1,28 +1,93 @@
 /**
- * Growth Core — Signal Lock
+ * Growth Core — paper field
  *
- * Four incomplete axes (build / attract / convert / grow).
- * Pointer focuses the field. Scroll and audit lock it.
- * Not a torus. destroy() still owns this instance.
+ * Full-bleed organic shader, in the spirit of a studio environment:
+ * slow volumes, grain-adjacent color, pointer as a current — not a torus.
+ * destroy() still owns this instance.
  */
 
 import * as THREE from 'three';
 
-const INK = 0x1a1714;
-const ACCENT = 0xd24a2c;
-const AXIS = 1.22;
-
 const scenes = new WeakMap();
 const live = new Set();
 
-function axisEnds() {
-    return [
-        { id: 'build', from: [0, 0.72, 0], to: [0, AXIS, 0] },
-        { id: 'attract', from: [0.72, 0, 0], to: [AXIS, 0, 0] },
-        { id: 'convert', from: [0, -0.72, 0], to: [0, -AXIS, 0] },
-        { id: 'grow', from: [-0.72, 0, 0], to: [-AXIS, 0, 0] },
-    ];
-}
+const vertexShader = /* glsl */ `
+  varying vec2 vUv;
+
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  precision highp float;
+
+  uniform float uTime;
+  uniform float uLock;
+  uniform float uDetail;
+  uniform vec2 uPointer;
+  varying vec2 vUv;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    float a = hash(i);
+    float b = hash(i + vec2(1.0, 0.0));
+    float c = hash(i + vec2(0.0, 1.0));
+    float d = hash(i + vec2(1.0, 1.0));
+    vec2 u = f * f * (3.0 - 2.0 * f);
+
+    return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+  }
+
+  float fbm(vec2 p) {
+    float value = 0.0;
+    float amp = 0.5;
+    float maxAmp = 0.0;
+
+    for (int i = 0; i < 5; i += 1) {
+      if (float(i) >= uDetail) {
+        break;
+      }
+
+      value += amp * noise(p);
+      maxAmp += amp;
+      p *= 2.03;
+      amp *= 0.5;
+    }
+
+    return value / max(maxAmp, 0.001);
+  }
+
+  void main() {
+    vec2 uv = vUv;
+    vec2 p = (uv - 0.5) * vec2(1.7, 1.0);
+    vec2 mouse = uPointer * 0.42;
+    float t = uTime * 0.07;
+    float field = fbm(p + t + mouse);
+    float ribbon = fbm(p * 1.55 - t * 0.65 - mouse.yx * 0.8);
+    float lock = mix(0.0, 0.22, uLock);
+    float volume = smoothstep(0.32 - lock, 0.74, field);
+    float current = smoothstep(0.46, 0.66, ribbon);
+
+    vec3 paper = vec3(0.949, 0.922, 0.882);
+    vec3 sand = vec3(0.824, 0.745, 0.627);
+    vec3 sage = vec3(0.55, 0.58, 0.49);
+    vec3 rust = vec3(0.824, 0.29, 0.173);
+
+    vec3 color = paper;
+    color = mix(color, sand, volume * 0.9);
+    color = mix(color, sage, current * 0.38);
+    color = mix(color, rust, pow(field * ribbon, 2.6) * (0.22 + uLock * 0.28));
+
+    gl_FragColor = vec4(color, 0.94);
+  }
+`;
 
 function disposeOwnedGpuResources(rootObject) {
     const geometries = new Set();
@@ -62,21 +127,6 @@ export function destroyAllScenes() {
     [...live].forEach((instance) => instance.destroy());
 }
 
-function makeLine(from, to, color, opacity = 0.92) {
-    const geometry = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(...from),
-        new THREE.Vector3(...to),
-    ]);
-    const material = new THREE.LineBasicMaterial({
-        color,
-        transparent: true,
-        opacity,
-        depthWrite: false,
-    });
-
-    return new THREE.Line(geometry, material);
-}
-
 export function mountScene(root, quality) {
     scenes.get(root)?.destroy();
 
@@ -87,7 +137,6 @@ export function mountScene(root, quality) {
         return { destroy: noopDestroy };
     }
 
-    const particleCount = quality === 'high' ? 16 : 9;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 1.5 : 1);
 
     const renderer = new THREE.WebGLRenderer({
@@ -100,56 +149,26 @@ export function mountScene(root, quality) {
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
-    camera.position.set(0, 0, 5.1);
-    camera.lookAt(0, 0, 0);
-
-    const group = new THREE.Group();
-    scene.add(group);
-
-    const axes = axisEnds().map((axis) => {
-        const line = makeLine(axis.from, axis.to, INK, 0.88);
-        line.userData.id = axis.id;
-        group.add(line);
-
-        return line;
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const uniforms = {
+        uTime: { value: 0 },
+        uLock: { value: 0 },
+        uDetail: { value: quality === 'high' ? 5 : 3 },
+        uPointer: { value: new THREE.Vector2(0, 0) },
+    };
+    const material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
     });
-
-    const scan = makeLine([-AXIS, 0, 0], [AXIS, 0, 0], ACCENT, 0.55);
-    group.add(scan);
-
-    const core = new THREE.Mesh(
-        new THREE.SphereGeometry(0.035, 16, 16),
-        new THREE.MeshBasicMaterial({ color: INK }),
-    );
-    group.add(core);
-
-    const particlePositions = new Float32Array(particleCount * 3);
-    const particleProgress = Array.from({ length: particleCount }, (_, index) => ({
-        t: index / particleCount,
-        lane: index % 4,
-        speed: 0.05 + (index % 3) * 0.012,
-    }));
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
-    const particlePositionAttr = particleGeometry.attributes.position;
-    const particles = new THREE.Points(
-        particleGeometry,
-        new THREE.PointsMaterial({
-            color: INK,
-            size: 0.028,
-            transparent: true,
-            opacity: 0.7,
-            sizeAttenuation: true,
-            depthWrite: false,
-        }),
-    );
-    group.add(particles);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+    scene.add(mesh);
 
     const timer = new THREE.Timer();
     timer.connect(document);
     let playing = true;
-    let hover = false;
     let raf = 0;
     let lastWidth = 0;
     let lastHeight = 0;
@@ -158,8 +177,6 @@ export function mountScene(root, quality) {
     let visibility = null;
     let pointerTX = 0;
     let pointerTY = 0;
-    let pointerNX = 0;
-    let pointerNY = 0;
     const instance = { root, destroy: noopDestroy };
 
     const resize = () => {
@@ -177,28 +194,6 @@ export function mountScene(root, quality) {
         lastWidth = width;
         lastHeight = height;
         renderer.setSize(width, height, false);
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-    };
-
-    const setParticlePositions = (lock, delta) => {
-        const positions = particlePositionAttr.array;
-        const lanes = axisEnds();
-        const pull = hover || lock ? 0.22 : 0.06;
-
-        for (let index = 0; index < particleProgress.length; index += 1) {
-            const particle = particleProgress[index];
-            particle.t = (particle.t + particle.speed * delta * (lock ? 1.45 : 0.85)) % 1;
-            const lane = lanes[particle.lane];
-            const offset = index * 3;
-            const x = lane.from[0] + (lane.to[0] - lane.from[0]) * particle.t + pointerNX * pull;
-            const y = lane.from[1] + (lane.to[1] - lane.from[1]) * particle.t + pointerNY * pull;
-            positions[offset] = x;
-            positions[offset + 1] = y;
-            positions[offset + 2] = pointerNX * 0.12 * (particle.t - 0.5);
-        }
-
-        particlePositionAttr.needsUpdate = true;
     };
 
     const render = () => {
@@ -218,50 +213,34 @@ export function mountScene(root, quality) {
         const delta = timer.getDelta();
         const elapsed = timer.getElapsed();
         const state = root.dataset.state || 'idle';
-        const lock = hover || state === 'hover' || state === 'success' || state === 'audit';
+        const lock = state === 'hover' || state === 'success' || state === 'audit' ? 1 : state === 'scroll' ? 0.45 : 0;
 
-        pointerNX += (pointerTX - pointerNX) * Math.min(1, delta * 5);
-        pointerNY += (pointerTY - pointerNY) * Math.min(1, delta * 5);
+        uniforms.uTime.value = elapsed;
+        uniforms.uLock.value += (lock - uniforms.uLock.value) * Math.min(1, delta * 2.4);
+        uniforms.uPointer.value.x += (pointerTX - uniforms.uPointer.value.x) * Math.min(1, delta * 3.2);
+        uniforms.uPointer.value.y += (pointerTY - uniforms.uPointer.value.y) * Math.min(1, delta * 3.2);
 
-        group.rotation.z = elapsed * (lock ? 0.02 : 0.045) + pointerNX * 0.1;
-        group.rotation.x = pointerNY * 0.16;
-        group.rotation.y = pointerNX * 0.12;
-        scan.rotation.z = elapsed * 0.35 + pointerNX * 0.4;
-        scan.material.opacity = lock ? 0.82 : 0.38;
-        scan.material.color.setHex(lock ? ACCENT : INK);
-        core.scale.setScalar(lock ? 1.35 : 1 + Math.sin(elapsed * 1.4) * 0.08);
-
-        axes.forEach((line, index) => {
-            line.scale.setScalar(1 + Math.sin(elapsed * 1.1 + index) * (lock ? 0.02 : 0.05));
-        });
-
-        setParticlePositions(lock, delta);
         renderer.render(scene, camera);
         raf = window.requestAnimationFrame(render);
     };
 
+    const onPointerMove = (event) => {
+        pointerTX = (event.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+        pointerTY = -((event.clientY / Math.max(window.innerHeight, 1)) * 2 - 1);
+    };
+
     const onPointerEnter = () => {
-        hover = true;
         if (root.dataset.state === 'idle') {
             root.dataset.state = 'hover';
         }
     };
 
     const onPointerLeave = () => {
-        hover = false;
         pointerTX = 0;
         pointerTY = 0;
         if (root.dataset.state === 'hover') {
             root.dataset.state = 'idle';
         }
-    };
-
-    const onPointerMove = (event) => {
-        const rect = canvas.getBoundingClientRect();
-        const width = rect.width || 1;
-        const height = rect.height || 1;
-        pointerTX = ((event.clientX - rect.left) / width) * 2 - 1;
-        pointerTY = -(((event.clientY - rect.top) / height) * 2 - 1);
     };
 
     const onScroll = () => {
@@ -294,11 +273,11 @@ export function mountScene(root, quality) {
         window.cancelAnimationFrame(raf);
         raf = 0;
 
-        canvas.removeEventListener('pointerenter', onPointerEnter);
-        canvas.removeEventListener('pointerleave', onPointerLeave);
-        canvas.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerleave', onPointerLeave);
         window.removeEventListener('resize', onWindowResize);
         window.removeEventListener('scroll', onScroll);
+        root.removeEventListener('pointerenter', onPointerEnter);
         resizeObserver?.disconnect();
         resizeObserver = null;
         visibility?.disconnect();
@@ -317,11 +296,11 @@ export function mountScene(root, quality) {
         fallback.classList.add('opacity-0');
     }
 
-    canvas.addEventListener('pointerenter', onPointerEnter);
-    canvas.addEventListener('pointerleave', onPointerLeave);
-    canvas.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('resize', onWindowResize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
+    root.addEventListener('pointerenter', onPointerEnter);
 
     if (typeof ResizeObserver === 'function') {
         resizeObserver = new ResizeObserver(resize);
