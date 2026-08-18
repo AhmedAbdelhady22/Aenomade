@@ -43,13 +43,13 @@ export function bootMotion() {
 
             if (mode === 'clip') {
                 gsap.from(element, {
-                    clipPath: 'inset(88% 0 0 0)',
-                    opacity: 0.35,
-                    duration: 1.05,
-                    ease: 'power3.out',
+                    clipPath: 'inset(92% 0 0 0)',
+                    y: 24,
+                    duration: 1.25,
+                    ease: 'power4.out',
                     scrollTrigger: {
                         trigger: element,
-                        start: 'top 88%',
+                        start: 'top 86%',
                     },
                 });
 
@@ -58,13 +58,13 @@ export function bootMotion() {
 
             if (mode === 'shift') {
                 gsap.from(element, {
-                    x: -28,
+                    x: -40,
                     opacity: 0,
-                    duration: 0.8,
-                    ease: 'power3.out',
+                    duration: 1.05,
+                    ease: 'power4.out',
                     scrollTrigger: {
                         trigger: element,
-                        start: 'top 88%',
+                        start: 'top 86%',
                     },
                 });
 
@@ -72,13 +72,13 @@ export function bootMotion() {
             }
 
             gsap.from(element, {
-                y: 28,
+                y: 36,
                 opacity: 0,
-                duration: 0.85,
-                ease: 'power3.out',
+                duration: 1.05,
+                ease: 'power4.out',
                 scrollTrigger: {
                     trigger: element,
-                    start: 'top 88%',
+                    start: 'top 86%',
                 },
             });
         });
