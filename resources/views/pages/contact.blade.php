@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Contact'"
-    meta-description="Start a conversation about your growth system. No fake urgency, no invented social proof."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Contact"
         title="Start the conversation."

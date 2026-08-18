@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Insights'"
-    meta-description="Practical writing on growth systems, digital infrastructure, and measurable marketing."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Insights"
         title="Thinking in systems."

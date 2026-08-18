@@ -67,6 +67,7 @@ class GrowthAudit extends Component
 
         $option = AuditOption::query()->findOrFail($this->selectedOptionId);
         $this->audit = $this->audits->answer($this->audit, $question, $option);
+        $this->dispatch('agency-analytics', name: 'audit_question_answered', label: $question->key);
         $this->selectedOptionId = null;
         $this->refreshScreen();
     }

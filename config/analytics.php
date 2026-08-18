@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Measurement IDs come from the environment. Never hardcode private IDs.
-    | Event wiring belongs to a later phase.
+    | Events are allow-listed below and wired from public pages and forms.
     |
     */
 

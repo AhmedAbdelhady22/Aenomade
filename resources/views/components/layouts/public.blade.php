@@ -1,7 +1,5 @@
 @props([
-    'title' => null,
-    'metaDescription' => null,
-    'robots' => null,
+    'seo',
 ])
 
 <!DOCTYPE html>
@@ -10,11 +8,12 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>{{ $title ?? $brand->name() }}</title>
-        <meta name="description" content="{{ $metaDescription ?? $brand->tagline() }}">
-        @if ($robots)
-            <meta name="robots" content="{{ $robots }}">
-        @endif
+        <title>{{ $seo->title }}</title>
+        <meta name="description" content="{{ $seo->description }}">
+
+        <x-seo.meta :seo="$seo" />
+
+        @include('components.analytics.config')
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -33,6 +32,8 @@
         </main>
 
         <x-footer />
+
+        @include('components.analytics.events')
 
         @livewireScripts
     </body>

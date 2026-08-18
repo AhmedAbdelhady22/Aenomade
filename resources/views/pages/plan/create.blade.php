@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Growth plan'"
-    meta-description="Select services, goals, and constraints. The plan is assembled from what you choose — pricing is never invented."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Growth plan"
         title="Build the growth path."

@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Digital growth systems'"
-    meta-description="Websites, marketing, and digital systems designed to turn attention into customers."
->
+<x-layouts.public :seo="$seo">
     <x-home.hero :brand="$brand" />
     <x-home.trust />
     <x-home.system :explorer="$explorer" />

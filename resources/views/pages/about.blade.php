@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — About'"
-    meta-description="We do not build websites. We build growth systems — philosophy, approach, technology, and principles."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="About"
         :title="$about['headline']['primary'].' '.$about['headline']['secondary']"

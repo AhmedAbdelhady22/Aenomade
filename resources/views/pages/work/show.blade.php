@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$caseStudy->meta_title ?: $caseStudy->title.' — '.$brand->name()"
-    :meta-description="$caseStudy->meta_description ?: Str::limit(strip_tags($caseStudy->challenge), 160)"
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Case study"
         :title="$caseStudy->title"

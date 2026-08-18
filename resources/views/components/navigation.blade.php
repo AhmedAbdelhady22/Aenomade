@@ -38,7 +38,7 @@
         </nav>
 
         <div class="hidden lg:block">
-            <x-button href="{{ route('plan.create') }}">{{ $brand->primaryCta() }}</x-button>
+            <x-button href="{{ route('plan.create') }}" analytics-event="cta_clicked">{{ $brand->primaryCta() }}</x-button>
         </div>
 
         <button
@@ -65,7 +65,7 @@
                     {{ $link['label'] }}
                 </a>
             @endforeach
-            <x-button href="{{ route('plan.create') }}" @click="close()">{{ $brand->primaryCta() }}</x-button>
+            <x-button href="{{ route('plan.create') }}" analytics-event="cta_clicked" @click="close()">{{ $brand->primaryCta() }}</x-button>
         </x-container>
     </div>
 </header>

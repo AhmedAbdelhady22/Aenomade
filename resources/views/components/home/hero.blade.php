@@ -18,8 +18,8 @@
                     Websites, marketing, and digital systems designed to turn attention into customers.
                 </p>
                 <div class="flex flex-wrap gap-4">
-                    <x-button href="{{ route('plan.create') }}">{{ $brand->primaryCta() }}</x-button>
-                    <x-button href="#work" variant="secondary">{{ $brand->secondaryCta() }} ↓</x-button>
+                    <x-button href="{{ route('plan.create') }}" analytics-event="cta_clicked">{{ $brand->primaryCta() }}</x-button>
+                    <x-button href="#work" variant="secondary" analytics-event="cta_clicked">{{ $brand->secondaryCta() }} ↓</x-button>
                 </div>
             </div>
 

@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Work'"
-    meta-description="Published case studies and concept systems. Demo work is clearly labeled — we do not invent client results."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Work"
         title="Systems in practice."

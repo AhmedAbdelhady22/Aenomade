@@ -1,8 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Growth plan'"
-    meta-description="Recommended growth path assembled from the information provided. Custom strategy — not a published price list."
-    robots="noindex, nofollow"
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Growth plan"
         title="{{ $plan->title }}"

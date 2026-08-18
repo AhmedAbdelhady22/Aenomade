@@ -9,6 +9,7 @@ use App\Services\Growth\GrowthAuditService;
 use App\Services\Growth\GrowthPlanService;
 use App\Services\Growth\RecommendationService;
 use App\Services\Leads\ContactLeadService;
+use App\Services\Seo\SeoBuilder;
 use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,10 +17,11 @@ use Illuminate\View\View;
 
 class AuditController extends Controller
 {
-    public function create(Brand $brand): View
+    public function create(SeoBuilder $seo, Brand $brand): View
     {
         return view('pages.audit.create', [
             'brand' => $brand,
+            'seo' => $seo->auditCreate($brand),
         ]);
     }
 
@@ -32,10 +34,14 @@ class AuditController extends Controller
 
         $request->session()->put('current_audit_id', $audit->id);
 
-        return redirect()->route('audit.show', $audit);
+        return redirect()
+            ->route('audit.show', $audit)
+            ->with('analytics_events', [
+                ['event' => 'audit_started'],
+            ]);
     }
 
-    public function show(Audit $audit, Brand $brand): View|RedirectResponse
+    public function show(Audit $audit, SeoBuilder $seo, Brand $brand): View|RedirectResponse
     {
         if ($audit->isComplete()) {
             return redirect()->route('audit.results', $audit);
@@ -43,12 +49,14 @@ class AuditController extends Controller
 
         return view('pages.audit.show', [
             'brand' => $brand,
+            'seo' => $seo->auditShow($brand),
             'audit' => $audit,
         ]);
     }
 
     public function results(
         Audit $audit,
+        SeoBuilder $seo,
         Brand $brand,
         AuditDiagnosisService $diagnosis,
         RecommendationService $recommendations,
@@ -60,6 +68,7 @@ class AuditController extends Controller
 
         return view('pages.audit.results', [
             'brand' => $brand,
+            'seo' => $seo->auditResults($brand),
             'audit' => $audit,
             'diagnosis' => $diagnosis->for($audit),
             'recommendations' => $unlocked ? $recommendations->forAudit($audit) : collect(),

@@ -1,8 +1,4 @@
-<x-layouts.public
-    :title="app(\App\Support\Brand::class)->name().' — Design system'"
-    meta-description="Internal visual design system for tokens, type, motion, and components."
-    robots="noindex, nofollow"
->
+<x-layouts.public :seo="$seo">
     <div class="bg-system-grid">
         <x-section>
             <x-container class="flex flex-col gap-6">

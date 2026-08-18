@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Services'"
-    meta-description="Build, attract, convert, and grow — a database-driven view of the growth system."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Services"
         title="The growth system, layer by layer."

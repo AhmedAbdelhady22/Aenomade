@@ -4,6 +4,8 @@
     'type' => 'button',
     'disabled' => false,
     'loading' => false,
+    'analyticsEvent' => null,
+    'analyticsLabel' => null,
 ])
 
 @php
@@ -17,6 +19,11 @@
 
     $base = 'inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 font-display text-sm font-semibold tracking-wide uppercase transition duration-micro ease-response';
     $state = $isDisabled ? 'pointer-events-none opacity-50' : '';
+
+    $analytics = $analyticsEvent ? [
+        'data-analytics-event' => $analyticsEvent,
+        'data-analytics-label' => $analyticsLabel ?? trim(strip_tags($slot)),
+    ] : [];
 @endphp
 
 @if ($href)
@@ -24,7 +31,7 @@
         @if (! $isDisabled) href="{{ $href }}" @endif
         aria-disabled="{{ $isDisabled ? 'true' : 'false' }}"
         @if ($loading) aria-busy="true" @endif
-        {{ $attributes->merge(['class' => trim($base.' '.$classes.' '.$state)]) }}
+        {{ $attributes->merge(['class' => trim($base.' '.$classes.' '.$state)])->merge($analytics) }}
     >
         {{ $slot }}
     </a>
@@ -33,7 +40,7 @@
         type="{{ $type }}"
         @disabled($isDisabled)
         @if ($loading) aria-busy="true" @endif
-        {{ $attributes->merge(['class' => trim($base.' '.$classes.' '.$state)]) }}
+        {{ $attributes->merge(['class' => trim($base.' '.$classes.' '.$state)])->merge($analytics) }}
     >
         {{ $slot }}
     </button>

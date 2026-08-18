@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$post->meta_title ?: $post->title.' — '.$brand->name()"
-    :meta-description="$post->meta_description ?: $post->excerpt"
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Insight"
         :title="$post->title"

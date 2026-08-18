@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$service->meta_title ?: $service->name.' — '.$brand->name()"
-    :meta-description="$service->meta_description ?: $service->short_description"
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         :eyebrow="$service->category?->name"
         :title="$service->name"

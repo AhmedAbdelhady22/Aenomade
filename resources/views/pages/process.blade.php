@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Process'"
-    meta-description="Discover, strategize, build, launch, optimize, and grow — a repeatable path for digital growth systems."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Process"
         title="Discover, then grow the system that works."

@@ -1,7 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Growth Audit'"
-    meta-description="Find the biggest leaks in your digital path. About a minute. No email required to start."
->
+<x-layouts.public :seo="$seo">
     <x-page-hero
         eyebrow="Growth audit"
         title="HOW STRONG IS YOUR DIGITAL PRESENCE?"

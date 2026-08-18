@@ -10,6 +10,7 @@ use App\Models\Audit;
 use App\Models\GrowthPlan;
 use App\Models\ServiceCategory;
 use App\Services\Growth\GrowthPlanService;
+use App\Services\Seo\SeoBuilder;
 use App\Support\Brand;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Illuminate\View\View;
 
 class PlanController extends Controller
 {
-    public function create(Request $request, Brand $brand): View
+    public function create(Request $request, SeoBuilder $seo, Brand $brand): View
     {
         $categories = ServiceCategory::query()
             ->active()
@@ -27,6 +28,7 @@ class PlanController extends Controller
 
         return view('pages.plan.create', [
             'brand' => $brand,
+            'seo' => $seo->planCreate($brand),
             'categories' => $categories,
             'goals' => BusinessGoal::cases(),
             'stages' => BusinessStage::cases(),
@@ -45,12 +47,13 @@ class PlanController extends Controller
         return redirect()->route('plan.show', $plan);
     }
 
-    public function show(GrowthPlan $growthPlan, Brand $brand): View
+    public function show(GrowthPlan $growthPlan, SeoBuilder $seo, Brand $brand): View
     {
         $growthPlan->load(['items.service', 'audit']);
 
         return view('pages.plan.show', [
             'brand' => $brand,
+            'seo' => $seo->planShow($brand, (string) $growthPlan->id),
             'plan' => $growthPlan,
         ]);
     }

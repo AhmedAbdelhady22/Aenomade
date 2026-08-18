@@ -1,8 +1,4 @@
-<x-layouts.public
-    :title="$brand->name().' — Growth score'"
-    meta-description="Your digital growth score based on the information you provided. Full diagnosis after a short contact form."
-    robots="noindex, nofollow"
->
+<x-layouts.public :seo="$seo">
     <x-section class="pt-10 sm:pt-16">
         <x-container class="flex flex-col gap-16" data-result-reveal>
             @if (session('status'))
