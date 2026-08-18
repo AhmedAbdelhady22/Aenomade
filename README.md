@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1–7**: foundation, design system, homepage, core pages, the Growth Audit engine, audit results, growth plan builder, and Filament CRM. Later phases add SEO/analytics and production hardening.
+This repository ships **Phases 1–9**: foundation through SEO, analytics, and production hardening. Phase 10 adds final QA and deployment readiness on `feature/phase-10-final-qa`.
 
 ## Stack
 
@@ -13,7 +13,8 @@ This repository currently contains **Phase 1–7**: foundation, design system, h
 - MySQL / MariaDB
 - Blade, Livewire, Alpine.js (via Livewire)
 - Tailwind CSS v4
-- GSAP (reveal, radar, and a short result sequence; cinematic only on `/audit/results/{id}`)
+- GSAP (lazy-loaded for reveal, radar, and result sequences)
+- Three.js Growth Core (lazy-loaded with SVG fallback)
 - Filament 5 admin at `/admin`
 - PHPUnit
 - Vite
@@ -22,7 +23,7 @@ Do not introduce React or Next.js.
 
 ## Local setup
 
-1. Clone the repository. Active work lives on phase branches (`feature/phase-04-core-pages`, then later phases).
+1. Clone the repository. Phase branches merge in order; active release prep lives on `feature/phase-10-final-qa`.
 2. Copy environment config:
 
 ```bash
@@ -54,15 +55,21 @@ php artisan serve
 
 Or use Apache/XAMPP with the document root pointing at `public/`.
 
+Health check: `/up`
+
 ### Environment
 
 | Key | Purpose |
 | --- | --- |
 | `APP_NAME` / `BRAND_NAME` | Public brand name |
+| `APP_URL` | Canonical base URL for SEO and links |
 | `DB_*` | MySQL connection |
+| `SESSION_SECURE_COOKIE` | Set `true` in HTTPS production |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeded Filament user |
-| `GA4_MEASUREMENT_ID` | Google Analytics 4 (Phase 8) |
-| `META_PIXEL_ID` | Meta Pixel (Phase 8) |
+| `GA4_MEASUREMENT_ID` | Google Analytics 4 (optional) |
+| `META_PIXEL_ID` | Meta Pixel (optional) |
+| `SEO_DEFAULT_IMAGE` | Default Open Graph image |
+| `SEO_TWITTER_HANDLE` | Twitter/X site handle |
 
 Never commit `.env`, API keys, or credentials. Site settings store public brand/contact values only — not secrets.
 
@@ -95,14 +102,30 @@ Do not run `migrate:fresh` against any environment that holds real data.
 - `ServiceSeeder` (BUILD / ATTRACT / CONVERT / GROW)
 - `AuditCategorySeeder` (weighted categories + sample questions)
 - `DemoContentSeeder` (clearly labeled demo case study / testimonial)
+- `BlogPostSeeder`
+
+## Public routes
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Homepage + Growth Core |
+| `/work`, `/work/{slug}` | Case studies (demo labeled) |
+| `/services`, `/services/{slug}` | Service catalog |
+| `/process`, `/about` | Positioning and process |
+| `/insights`, `/insights/{slug}` | Blog / insights |
+| `/contact` | Lead form |
+| `/audit` | Growth audit entry |
+| `/audit/{id}` | Audit wizard (session-scoped) |
+| `/audit/results/{id}` | Score + gated full report |
+| `/plan`, `/plan/{id}` | Plan builder + result (session-scoped) |
+| `/robots.txt`, `/sitemap.xml` | SEO |
+| `/design-system` | Internal gallery (noindex) |
 
 ## Filament
 
 Panel provider: `app/Providers/Filament/AdminPanelProvider.php`
 
 Path: `/admin`
-
-Phase 1 ships a working login and dashboard shell. Phase 7 adds CRM resources, content management, growth engine configuration, and dashboard metrics.
 
 Resources are grouped in the panel:
 
@@ -111,10 +134,7 @@ Resources are grouped in the panel:
 - **Growth Engine** — Industries, audit questions (options), audit options, scoring rules, recommendations
 - **Settings** — Site settings
 
-Dashboard widgets:
-
-- New leads, audits completed, average score, plans generated
-- Funnel counts from stored audits/plans/leads (visitors ship in Phase 8)
+Dashboard widgets: new leads, audits completed, average score, plans generated, funnel counts.
 
 ## Brand configuration
 
@@ -137,13 +157,6 @@ Score labels (deterministic):
 
 The audit engine lives on `/audit`. Questions, weights, and recommendations are database-driven. Scoring is deterministic.
 
-| Score | Label |
-| --- | --- |
-| 0–39 | Needs Attention |
-| 40–69 | Growth Opportunity |
-| 70–84 | Strong Foundation |
-| 85–100 | Growth Ready |
-
 Services:
 
 - `App\Services\Growth\GrowthAuditService` — start, answer, skip, complete
@@ -154,9 +167,25 @@ Services:
 - `App\Services\Growth\GrowthPlanService` — audit and builder plans; never invents pricing
 - `App\Services\Growth\AuditDiagnosisService` — strongest area, opportunity, risk
 
+## SEO and analytics
+
+- `App\Services\Seo\SeoBuilder` — titles, canonical URLs, Open Graph, JSON-LD
+- `/robots.txt`, `/sitemap.xml` — crawlable static + published content
+- `config/analytics.php` — allow-listed funnel events
+- GA4 + Meta Pixel boot from env only (`resources/js/analytics/index.js`)
+
+## Security
+
+- CSRF on all forms; server-side Form Requests
+- Rate limiting on public POST routes (`throttle:public-forms`)
+- Admin policies via Filament; non-admins forbidden
+- Session-scoped audit/plan access (`App\Support\GrowthSession`)
+- Security headers middleware on all responses
+- Hardened Filament image uploads (type, size, public disk)
+
 ## Animation architecture
 
-GSAP + ScrollTrigger boot from `resources/js/motion/index.js`.
+GSAP + ScrollTrigger load from `resources/js/motion/index.js` only when reveal/radar/result nodes exist.
 
 Motion categories: **reveal**, **transform**, **response**.
 
@@ -169,7 +198,7 @@ Desktop cursor: `resources/js/cursor/index.js`. States: default, link, view, dra
 `<x-growth-core />` is the reusable signature visual.
 
 - Loader: `resources/js/growth-core/index.js` — lazy-loads Three.js near the viewport
-- Scene: `resources/js/growth-core/scene.js` — nodes, connections, and traffic particles (not a globe or blob)
+- Scene: `resources/js/growth-core/scene.js` — nodes, connections, and traffic particles
 - Quality: high on desktop, medium on tablet, SVG fallback on mobile, coarse pointers, missing WebGL, and `prefers-reduced-motion`
 - States: `idle`, `hover`, `scroll`, `audit`, `success`, `loading`
 - Rendering pauses when the canvas leaves the viewport
@@ -181,18 +210,11 @@ Three.js is a dynamic `import()` so it does not block first paint.
 - Layout: `resources/views/components/layouts/public.blade.php`
 - Tokens: `resources/css/app.css` (`@theme`)
 - Design system: `docs/frontend-design-system.md`
+- Accessibility checklist: `docs/frontend-accessibility-checklist.md`
+- Production checklist: `docs/production-checklist.md`
 - Gallery (noindex): `/design-system`
 - Fonts: Space Grotesk (display) and Inter (body) via Bunny through Vite
-- Alpine: provided by Livewire on the public layout
 - Reusable Blade components live in `resources/views/components/`
-
-The homepage at `/` is the Phase 3 experience. Phase 4 adds crawlable core pages:
-
-- `/work`, `/work/{slug}` — case studies (demo content labeled)
-- `/services`, `/services/{slug}` — service catalog
-- `/process`, `/about`, `/insights`, `/insights/{slug}`, `/contact`
-- `/audit`, `/audit/{id}`, `/audit/results/{id}` — growth audit and score
-- `/plan`, `/plan/{id}` — growth plan builder (custom strategy; no invented prices)
 
 Content is database-driven via content services. Do not invent client results.
 
@@ -201,7 +223,6 @@ Content is database-driven via content services. Do not invent client results.
 ```
 main
 feature/phase-01-foundation
-feature/phase-02-design-system
 ...
 feature/phase-10-final-qa
 ```
@@ -219,19 +240,35 @@ feat: build phase 1 foundation
 ```bash
 php artisan test
 vendor/bin/pint --dirty
+npm run build
+npm run lighthouse:local   # optional; requires local server + @lhci/cli
 ```
 
 PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MySQL.
 
-## Deployment notes
+Production readiness smoke tests: `tests/Feature/ProductionReadinessTest.php`
+
+## Deployment
+
+See `docs/production-checklist.md` for the full pre/post deploy checklist.
+
+Summary:
 
 - Document root: `public/`
 - Run `composer install --no-dev --optimize-autoloader`
-- Run `npm run build`
+- Run `npm ci && npm run build`
 - Run `php artisan migrate --force`
 - Cache config/routes/views only after secrets are injected by the host
+- Set `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, and rotate admin credentials
 - Do not deploy `.env` from git
 
 ## Phase status
 
-Phase 7 Filament admin and CRM is in progress on `feature/phase-07-filament-crm`. Later phases must not be started until this branch is accepted.
+| Phase | Scope | Branch |
+| --- | --- | --- |
+| 1–5 | Foundation → Growth Audit engine | merged on phase branches |
+| 6 | Audit results + growth plan | `feature/phase-06-results-plan` |
+| 7 | Filament admin + CRM | `feature/phase-07-filament-crm` |
+| 8 | SEO + analytics | `feature/phase-08-seo-analytics` |
+| 9 | Performance, security, accessibility | `feature/phase-09-a11y-perf-security` |
+| 10 | Final QA + production prep | `feature/phase-10-final-qa` |
