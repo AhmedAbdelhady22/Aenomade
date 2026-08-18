@@ -4,7 +4,7 @@ Premium digital growth platform: website, growth audit, recommendation engine, g
 
 The brand name is centralized in `config/brand.php` and `site_settings`. Replace `AGENCY` there first — do not hunt through templates.
 
-This repository currently contains **Phase 1–6**: foundation, design system, homepage, core pages, the Growth Audit engine, audit results, and the growth plan builder. Later phases add Filament CRM, SEO, and production hardening.
+This repository currently contains **Phase 1–7**: foundation, design system, homepage, core pages, the Growth Audit engine, audit results, growth plan builder, and Filament CRM. Later phases add SEO/analytics and production hardening.
 
 ## Stack
 
@@ -102,7 +102,19 @@ Panel provider: `app/Providers/Filament/AdminPanelProvider.php`
 
 Path: `/admin`
 
-Phase 1 ships a working login and empty dashboard. CRM resources are Phase 7.
+Phase 1 ships a working login and dashboard shell. Phase 7 adds CRM resources, content management, growth engine configuration, and dashboard metrics.
+
+Resources are grouped in the panel:
+
+- **CRM** — Leads (activities + plans), Audits, Growth Plans (items)
+- **Content** — Services, categories, case studies, testimonials, FAQs, blog posts
+- **Growth Engine** — Industries, audit questions (options), audit options, scoring rules, recommendations
+- **Settings** — Site settings
+
+Dashboard widgets:
+
+- New leads, audits completed, average score, plans generated
+- Funnel counts from stored audits/plans/leads (visitors ship in Phase 8)
 
 ## Brand configuration
 
@@ -222,4 +234,4 @@ PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MyS
 
 ## Phase status
 
-Phase 6 audit results and growth plan builder is in progress on `feature/phase-06-results-plan`. Later phases must not be started until this branch is accepted.
+Phase 7 Filament admin and CRM is in progress on `feature/phase-07-filament-crm`. Later phases must not be started until this branch is accepted.

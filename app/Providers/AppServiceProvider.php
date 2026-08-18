@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Lead;
+use App\Observers\LeadObserver;
 use App\Support\Brand;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -25,5 +27,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('public-forms', function (Request $request) {
             return Limit::perMinute(10)->by($request->ip());
         });
+
+        Lead::observe(LeadObserver::class);
     }
 }

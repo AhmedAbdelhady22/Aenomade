@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Filament\Resources\Services\Schemas;
+
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Schema;
+
+class ServiceForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                TextInput::make('service_category_id')
+                    ->required()
+                    ->numeric(),
+                TextInput::make('name')
+                    ->required(),
+                TextInput::make('slug')
+                    ->required(),
+                TextInput::make('short_description')
+                    ->required(),
+                Textarea::make('description')
+                    ->required()
+                    ->columnSpanFull(),
+                Textarea::make('problem')
+                    ->default(null)
+                    ->columnSpanFull(),
+                Textarea::make('solution')
+                    ->default(null)
+                    ->columnSpanFull(),
+                Textarea::make('deliverables')
+                    ->default(null)
+                    ->columnSpanFull(),
+                Textarea::make('process')
+                    ->default(null)
+                    ->columnSpanFull(),
+                Toggle::make('featured')
+                    ->required(),
+                Toggle::make('is_active')
+                    ->required(),
+                TextInput::make('sort_order')
+                    ->required()
+                    ->numeric()
+                    ->default(0),
+                TextInput::make('meta_title')
+                    ->default(null),
+                Textarea::make('meta_description')
+                    ->default(null)
+                    ->columnSpanFull(),
+                FileUpload::make('og_image')
+                    ->image(),
+            ]);
+    }
+}

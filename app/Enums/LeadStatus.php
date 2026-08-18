@@ -10,4 +10,16 @@ enum LeadStatus: string
     case ProposalSent = 'proposal_sent';
     case Won = 'won';
     case Lost = 'lost';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::New => 'New',
+            self::Contacted => 'Contacted',
+            self::Qualified => 'Qualified',
+            self::ProposalSent => 'Proposal sent',
+            self::Won => 'Won',
+            self::Lost => 'Lost',
+        };
+    }
 }
