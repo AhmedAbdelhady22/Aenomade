@@ -18,29 +18,42 @@ gsap.registerPlugin(ScrollTrigger);
 
 export { prefersReducedMotion };
 
+let ctx = null;
+
+export function destroyMotion() {
+    ctx?.revert();
+    ctx = null;
+}
+
 export function bootMotion() {
+    destroyMotion();
+
     if (prefersReducedMotion()) {
         document.documentElement.classList.add('reduced-motion');
+        document.documentElement.classList.remove('motion-ready');
+
         return;
     }
 
     document.documentElement.classList.add('motion-ready');
 
-    gsap.utils.toArray('[data-reveal]').forEach((element) => {
-        gsap.from(element, {
-            opacity: 0,
-            y: 16,
-            duration: 0.7,
-            ease: 'power2.out',
-            scrollTrigger: {
-                trigger: element,
-                start: 'top 88%',
-            },
+    ctx = gsap.context(() => {
+        gsap.utils.toArray('[data-reveal]').forEach((element) => {
+            gsap.from(element, {
+                opacity: 0,
+                y: 16,
+                duration: 0.7,
+                ease: 'power2.out',
+                scrollTrigger: {
+                    trigger: element,
+                    start: 'top 88%',
+                },
+            });
         });
-    });
 
-    bootRadar();
-    bootResultReveal();
+        bootRadar();
+        bootResultReveal();
+    });
 }
 
 function bootRadar() {

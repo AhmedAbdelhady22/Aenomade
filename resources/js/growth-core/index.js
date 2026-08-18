@@ -16,6 +16,9 @@ import { prefersReducedMotion } from '../support/motion-preference';
 
 export { prefersReducedMotion };
 
+let loadObserver = null;
+let sceneApi = null;
+
 export function growthCoreQuality() {
     if (prefersReducedMotion()) {
         return 'none';
@@ -39,7 +42,21 @@ export function growthCoreQuality() {
     return 'high';
 }
 
+export function destroyGrowthCores() {
+    loadObserver?.disconnect();
+    loadObserver = null;
+    sceneApi?.destroyAllScenes();
+
+    document.querySelectorAll('[data-growth-core]').forEach((root) => {
+        root.dataset.booted = 'false';
+    });
+}
+
 export function bootGrowthCores() {
+    loadObserver?.disconnect();
+    loadObserver = null;
+    sceneApi?.destroyDisconnectedScenes();
+
     const roots = document.querySelectorAll('[data-growth-core]');
 
     if (! roots.length) {
@@ -69,9 +86,18 @@ export function bootGrowthCores() {
         root.dataset.state = 'loading';
 
         import('./scene.js')
-            .then(({ mountScene }) => {
+            .then((mod) => {
+                sceneApi = mod;
+
+                if (! root.isConnected) {
+                    root.dataset.booted = 'false';
+                    root.dataset.state = intended;
+
+                    return;
+                }
+
                 try {
-                    mountScene(root, quality);
+                    mod.mountScene(root, quality);
                     if (root.dataset.state === 'loading') {
                         root.dataset.state = intended;
                     }
@@ -92,14 +118,14 @@ export function bootGrowthCores() {
         return;
     }
 
-    const observer = new IntersectionObserver((entries) => {
+    loadObserver = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 loadScene(entry.target);
-                observer.unobserve(entry.target);
+                loadObserver?.unobserve(entry.target);
             }
         });
     }, { rootMargin: '160px' });
 
-    roots.forEach((root) => observer.observe(root));
+    roots.forEach((root) => loadObserver.observe(root));
 }

@@ -1,20 +1,53 @@
-import { bootCursor } from './cursor';
-import { bootGrowthCores } from './growth-core';
+import { bootCursor, destroyCursor } from './cursor';
+import { bootGrowthCores, destroyGrowthCores } from './growth-core';
 import { bootAnalytics } from './analytics';
+
+let motionModule = null;
 
 async function bootMotionWhenNeeded() {
     const selector = '[data-reveal], [data-radar], [data-result-reveal]';
     const { prefersReducedMotion } = await import('./support/motion-preference');
 
     if (document.querySelector(selector)) {
-        const { bootMotion } = await import('./motion');
-        bootMotion();
-    } else if (prefersReducedMotion()) {
+        motionModule = await import('./motion');
+        motionModule.bootMotion();
+
+        return;
+    }
+
+    motionModule?.destroyMotion();
+
+    if (prefersReducedMotion()) {
         document.documentElement.classList.add('reduced-motion');
     }
 }
 
-bootMotionWhenNeeded();
-bootCursor();
-bootGrowthCores();
-bootAnalytics();
+function bootPublicFrontend() {
+    bootMotionWhenNeeded();
+    bootCursor();
+    bootGrowthCores();
+    bootAnalytics();
+}
+
+function onLivewireNavigated() {
+    destroyGrowthCores();
+    destroyCursor();
+    motionModule?.destroyMotion();
+    bootPublicFrontend();
+}
+
+bootPublicFrontend();
+
+let skipInitialNavigated = true;
+
+document.addEventListener('livewire:navigated', () => {
+    // Alpine's navigate plugin fires this once on first load.
+    // Skip that tick so GSAP/Three.js are not torn down and rebuilt.
+    if (skipInitialNavigated) {
+        skipInitialNavigated = false;
+
+        return;
+    }
+
+    onLivewireNavigated();
+});

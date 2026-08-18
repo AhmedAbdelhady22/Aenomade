@@ -14,6 +14,8 @@ import { prefersReducedMotion } from '../support/motion-preference';
 
 const STATES = ['default', 'link', 'view', 'drag', 'explore'];
 
+let teardown = null;
+
 function canUseCustomCursor() {
     if (prefersReducedMotion()) {
         return false;
@@ -32,10 +34,19 @@ function labelForState(state) {
     }[state] ?? '';
 }
 
+export function destroyCursor() {
+    teardown?.();
+    teardown = null;
+}
+
 export function bootCursor() {
+    destroyCursor();
+
     const root = document.querySelector('[data-cursor]');
 
     if (! root || ! canUseCustomCursor()) {
+        document.documentElement.classList.remove('has-custom-cursor');
+
         return;
     }
 
@@ -85,13 +96,25 @@ export function bootCursor() {
         return 'default';
     };
 
-    document.addEventListener('pointermove', move, { passive: true });
-    document.addEventListener('pointerover', (event) => {
+    const onPointerOver = (event) => {
         setState(stateFromTarget(event.target));
-    });
-    document.addEventListener('pointerleave', () => {
+    };
+
+    const onPointerLeave = () => {
         visible = false;
         root.classList.remove('is-visible');
         setState('default');
-    });
+    };
+
+    document.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerover', onPointerOver);
+    document.addEventListener('pointerleave', onPointerLeave);
+
+    teardown = () => {
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerover', onPointerOver);
+        document.removeEventListener('pointerleave', onPointerLeave);
+        root.classList.remove('is-visible');
+        document.documentElement.classList.remove('has-custom-cursor');
+    };
 }

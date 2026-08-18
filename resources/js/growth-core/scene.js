@@ -6,6 +6,7 @@
  *
  * quality: "high" | "medium"
  * Pause rendering when the canvas leaves the viewport.
+ * destroy() releases resources owned by this instance.
  */
 
 import * as THREE from 'three';
@@ -13,6 +14,9 @@ import * as THREE from 'three';
 const ACCENT = 0xc8ff3d;
 const MUTED = 0x686b72;
 const INK = 0xf5f5f0;
+
+const scenes = new WeakMap();
+const live = new Set();
 
 function nodeLayout() {
     return [
@@ -37,12 +41,52 @@ function edgeList() {
     ];
 }
 
+function disposeOwnedGpuResources(rootObject) {
+    const geometries = new Set();
+    const materials = new Set();
+
+    rootObject.traverse((child) => {
+        if (child.geometry) {
+            geometries.add(child.geometry);
+        }
+
+        const childMaterial = child.material;
+
+        if (! childMaterial) {
+            return;
+        }
+
+        (Array.isArray(childMaterial) ? childMaterial : [childMaterial]).forEach((material) => {
+            materials.add(material);
+        });
+    });
+
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
+}
+
+function noopDestroy() {}
+
+export function destroyDisconnectedScenes() {
+    [...live].forEach((instance) => {
+        if (! instance.root.isConnected) {
+            instance.destroy();
+        }
+    });
+}
+
+export function destroyAllScenes() {
+    [...live].forEach((instance) => instance.destroy());
+}
+
 export function mountScene(root, quality) {
+    scenes.get(root)?.destroy();
+
     const canvas = root.querySelector('[data-growth-core-canvas]');
     const fallback = root.querySelector('[data-growth-core-fallback]');
 
     if (! canvas) {
-        return;
+        return { destroy: noopDestroy };
     }
 
     const particlesPerEdge = quality === 'high' ? 5 : 3;
@@ -123,6 +167,7 @@ export function mountScene(root, quality) {
 
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    const particlePositionAttr = particleGeometry.attributes.position;
     const particles = new THREE.Points(
         particleGeometry,
         new THREE.PointsMaterial({
@@ -140,34 +185,62 @@ export function mountScene(root, quality) {
     let playing = true;
     let hover = false;
     let raf = 0;
+    let lastWidth = 0;
+    let lastHeight = 0;
+    let destroyed = false;
+    let resizeObserver = null;
+    let visibility = null;
+    const instance = { root, destroy: noopDestroy };
 
     const resize = () => {
+        if (destroyed) {
+            return;
+        }
+
         const width = root.clientWidth || 1;
         const height = root.clientHeight || 1;
+
+        if (width === lastWidth && height === lastHeight) {
+            return;
+        }
+
+        lastWidth = width;
+        lastHeight = height;
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
     };
 
     const setParticlePositions = (boost, delta) => {
-        const positions = particleGeometry.attributes.position.array;
+        const positions = particlePositionAttr.array;
 
-        particleProgress.forEach((particle, index) => {
+        for (let index = 0; index < particleProgress.length; index += 1) {
+            const particle = particleProgress[index];
             particle.t += particle.speed * delta * boost;
+
             if (particle.t > 1) {
                 particle.t -= 1;
             }
 
             const { from, to, t } = particle;
-            positions[index * 3] = from.x + (to.x - from.x) * t;
-            positions[index * 3 + 1] = from.y + (to.y - from.y) * t;
-            positions[index * 3 + 2] = from.z + (to.z - from.z) * t;
-        });
+            const offset = index * 3;
+            positions[offset] = from.x + (to.x - from.x) * t;
+            positions[offset + 1] = from.y + (to.y - from.y) * t;
+            positions[offset + 2] = from.z + (to.z - from.z) * t;
+        }
 
-        particleGeometry.attributes.position.needsUpdate = true;
+        particlePositionAttr.needsUpdate = true;
     };
 
     const render = () => {
+        raf = 0;
+
+        if (destroyed || ! root.isConnected) {
+            destroy();
+
+            return;
+        }
+
         if (! playing) {
             return;
         }
@@ -205,12 +278,50 @@ export function mountScene(root, quality) {
     };
 
     const onScroll = () => {
+        if (destroyed) {
+            return;
+        }
+
         if (root.dataset.state === 'hover' || root.dataset.state === 'audit' || root.dataset.state === 'success') {
             return;
         }
 
         root.dataset.state = window.scrollY > 40 ? 'scroll' : 'idle';
     };
+
+    const onWindowResize = () => resize();
+
+    function destroy() {
+        if (destroyed) {
+            return;
+        }
+
+        destroyed = true;
+        playing = false;
+        live.delete(instance);
+
+        if (scenes.get(root) === instance) {
+            scenes.delete(root);
+        }
+
+        window.cancelAnimationFrame(raf);
+        raf = 0;
+
+        canvas.removeEventListener('pointerenter', onPointerEnter);
+        canvas.removeEventListener('pointerleave', onPointerLeave);
+        window.removeEventListener('resize', onWindowResize);
+        window.removeEventListener('scroll', onScroll);
+        resizeObserver?.disconnect();
+        resizeObserver = null;
+        visibility?.disconnect();
+        visibility = null;
+        timer.dispose();
+
+        disposeOwnedGpuResources(scene);
+        renderer.dispose();
+    }
+
+    instance.destroy = destroy;
 
     resize();
     canvas.hidden = false;
@@ -220,15 +331,26 @@ export function mountScene(root, quality) {
 
     canvas.addEventListener('pointerenter', onPointerEnter);
     canvas.addEventListener('pointerleave', onPointerLeave);
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', onWindowResize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const visibility = new IntersectionObserver((entries) => {
+    if (typeof ResizeObserver === 'function') {
+        resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(root);
+    }
+
+    visibility = new IntersectionObserver((entries) => {
+        if (destroyed) {
+            return;
+        }
+
         playing = entries.some((entry) => entry.isIntersecting);
+
         if (playing && ! raf) {
             timer.update();
             raf = window.requestAnimationFrame(render);
         }
+
         if (! playing) {
             window.cancelAnimationFrame(raf);
             raf = 0;
@@ -236,5 +358,9 @@ export function mountScene(root, quality) {
     });
     visibility.observe(root);
 
+    live.add(instance);
+    scenes.set(root, instance);
     raf = window.requestAnimationFrame(render);
+
+    return { destroy };
 }

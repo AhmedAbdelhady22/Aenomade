@@ -8,6 +8,8 @@ const ALLOWED = new Set(
 );
 
 let booted = false;
+let livewireBound = false;
+let clicksBound = false;
 
 export function track(event, params = {}) {
     if (! ALLOWED.has(event)) {
@@ -72,13 +74,58 @@ async function bootMetaPixel(id) {
     window.fbq('track', 'PageView');
 }
 
-document.addEventListener('livewire:init', () => {
-    Livewire.on('agency-analytics', ({ name, label, ...params }) => {
-        track(name, { label, ...params });
+function bindLivewireAnalytics() {
+    if (livewireBound) {
+        return;
+    }
+
+    livewireBound = true;
+
+    const listen = () => {
+        if (typeof Livewire === 'undefined') {
+            return;
+        }
+
+        Livewire.on('agency-analytics', ({ name, label, ...params }) => {
+            track(name, { label, ...params });
+        });
+    };
+
+    if (window.Livewire) {
+        listen();
+
+        return;
+    }
+
+    document.addEventListener('livewire:init', listen, { once: true });
+}
+
+function onDelegatedClick(event) {
+    const element = event.target.closest('[data-analytics-event]');
+
+    if (! element) {
+        return;
+    }
+
+    track(element.dataset.analyticsEvent, {
+        label: element.dataset.analyticsLabel || undefined,
+        href: element.getAttribute('href') || undefined,
     });
-});
+}
+
+function bindClickDelegation() {
+    if (clicksBound) {
+        return;
+    }
+
+    clicksBound = true;
+    document.addEventListener('click', onDelegatedClick);
+}
 
 export async function bootAnalytics() {
+    bindLivewireAnalytics();
+    bindClickDelegation();
+
     if (booted) {
         return;
     }
@@ -110,15 +157,6 @@ export async function bootAnalytics() {
     }
 
     await Promise.allSettled(tasks);
-
-    document.querySelectorAll('[data-analytics-event]').forEach((element) => {
-        element.addEventListener('click', () => {
-            track(element.dataset.analyticsEvent, {
-                label: element.dataset.analyticsLabel || undefined,
-                href: element.getAttribute('href') || undefined,
-            });
-        });
-    });
 
     if (Array.isArray(window.__agencyPendingAnalytics)) {
         window.__agencyPendingAnalytics.forEach(({ event, label, ...params }) => {
