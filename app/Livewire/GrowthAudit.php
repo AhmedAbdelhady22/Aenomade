@@ -10,11 +10,14 @@ use App\Models\AuditOption;
 use App\Models\AuditQuestion;
 use App\Models\Industry;
 use App\Services\Growth\GrowthAuditService;
+use App\Support\GrowthSession;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class GrowthAudit extends Component
 {
+    #[Locked]
     public Audit $audit;
 
     public string $screen = 'industry';
@@ -30,35 +33,46 @@ class GrowthAudit extends Component
 
     public function mount(Audit $audit): void
     {
+        $this->authorizeOwnedAudit($audit);
         $this->audit = $audit->load(['industry', 'responses.option', 'responses.question']);
         $this->refreshScreen();
     }
 
+    public function hydrate(): void
+    {
+        $this->authorizeOwnedAudit($this->audit);
+    }
+
     public function chooseIndustry(string $slug): void
     {
+        $this->authorizeOwnedAudit($this->audit);
         $this->audit = $this->audits->saveProfile($this->audit, 'industry', $slug);
         $this->refreshScreen();
     }
 
     public function chooseStage(string $stage): void
     {
+        $this->authorizeOwnedAudit($this->audit);
         $this->audit = $this->audits->saveProfile($this->audit, 'business_stage', $stage);
         $this->refreshScreen();
     }
 
     public function chooseGoal(string $goal): void
     {
+        $this->authorizeOwnedAudit($this->audit);
         $this->audit = $this->audits->saveProfile($this->audit, 'goal', $goal);
         $this->refreshScreen();
     }
 
     public function selectOption(int $optionId): void
     {
+        $this->authorizeOwnedAudit($this->audit);
         $this->selectedOptionId = $optionId;
     }
 
     public function submitAnswer(): void
     {
+        $this->authorizeOwnedAudit($this->audit);
         $question = $this->audits->nextQuestion($this->audit);
 
         if ($question === null || $this->selectedOptionId === null) {
@@ -74,6 +88,7 @@ class GrowthAudit extends Component
 
     public function keepAnswer(string $key): void
     {
+        $this->authorizeOwnedAudit($this->audit);
         $this->audit = $this->audits->resolveContradiction($this->audit, $key);
         $this->refreshScreen();
     }
@@ -126,6 +141,11 @@ class GrowthAudit extends Component
     public function render()
     {
         return view('livewire.growth-audit');
+    }
+
+    private function authorizeOwnedAudit(Audit $audit): void
+    {
+        GrowthSession::authorizeAudit(request(), $audit);
     }
 
     private function refreshScreen(): void

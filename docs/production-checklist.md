@@ -48,7 +48,7 @@ Set on the host (never commit `.env`):
 | `SESSION_SECURE_COOKIE` | `true` on HTTPS |
 | `SESSION_ENCRYPT` | `true` recommended |
 | `LOG_LEVEL` | `warning` or `error` |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Change from seed defaults |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Required. `ADMIN_PASSWORD` must be at least 12 characters and not a common default; seeding refuses to run otherwise. |
 | `GA4_MEASUREMENT_ID` / `META_PIXEL_ID` | Set when measurement is approved |
 | `SEO_DEFAULT_IMAGE` | Absolute or public path for OG fallback |
 | `SEO_TWITTER_HANDLE` | Optional `@handle` |

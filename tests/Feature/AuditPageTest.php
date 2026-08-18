@@ -62,6 +62,7 @@ class AuditPageTest extends TestCase
     {
         $audits = app(GrowthAuditService::class);
         $audit = $audits->start();
+        $this->withAuditSession($audit);
 
         $component = Livewire::test(GrowthAudit::class, ['audit' => $audit])
             ->call('chooseIndustry', 'professional-services')

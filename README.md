@@ -73,13 +73,20 @@ Health check: `/up`
 
 Never commit `.env`, API keys, or credentials. Site settings store public brand/contact values only — not secrets.
 
-Default admin login after seeding:
+### Admin seeding
+
+| Environment | `ADMIN_PASSWORD` |
+| --- | --- |
+| `local` / `testing` | Optional. Falls back to `password` for local development only. |
+| Any other environment | Required. Must be at least 12 characters and not a common default (`password`, `admin`, `123456`, `secret`). Seeding refuses to run otherwise. |
+
+Default local Filament login after seeding:
 
 - URL: `/admin`
-- Email: `admin@example.com`
-- Password: `password`
+- Email: `admin@example.com` (or `ADMIN_EMAIL`)
+- Password: `ADMIN_PASSWORD`, or `password` in local/testing only
 
-Change these before any shared or production environment.
+Never use the local fallback in staging or production. The seeder assigns `is_admin` through trusted server-side assignment — it is not mass-assignable.
 
 ## Database
 

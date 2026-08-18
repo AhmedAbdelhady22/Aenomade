@@ -8,6 +8,7 @@ use App\Enums\BusinessStage;
 use App\Enums\ScoreLabel;
 use Database\Factories\AuditFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
     'user_agent',
     'completed_at',
 ])]
+#[Hidden(['ip_hash'])]
 class Audit extends Model
 {
     /** @use HasFactory<AuditFactory> */

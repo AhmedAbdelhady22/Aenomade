@@ -44,7 +44,7 @@ class AuditController extends Controller
 
     public function show(Request $request, Audit $audit, SeoBuilder $seo, Brand $brand): View|RedirectResponse
     {
-        abort_unless(GrowthSession::ownsAudit($request, $audit), 404);
+        GrowthSession::authorizeAudit($request, $audit);
 
         if ($audit->isComplete()) {
             return redirect()->route('audit.results', $audit);
@@ -65,7 +65,7 @@ class AuditController extends Controller
         AuditDiagnosisService $diagnosis,
         RecommendationService $recommendations,
     ): View {
-        abort_unless(GrowthSession::ownsAudit($request, $audit), 404);
+        GrowthSession::authorizeAudit($request, $audit);
         abort_unless($audit->isComplete(), 404);
 
         $audit->load(['industry', 'lead', 'growthPlans.items.service']);
@@ -88,7 +88,7 @@ class AuditController extends Controller
         ContactLeadService $leads,
         GrowthPlanService $plans,
     ): RedirectResponse {
-        abort_unless(GrowthSession::ownsAudit($request, $audit), 404);
+        GrowthSession::authorizeAudit($request, $audit);
         abort_unless($audit->isComplete(), 404);
 
         $lead = $leads->captureFromAudit($audit->load('lead'), $request->validated());
