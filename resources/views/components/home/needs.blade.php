@@ -38,8 +38,8 @@
             @foreach ($needs as $option)
                 <button
                     type="button"
-                    class="flex min-h-14 items-center justify-between border px-4 py-3 text-left transition duration-micro ease-response"
-                    :class="selected === '{{ $option['key'] }}' ? 'border-accent bg-elevated text-ink' : 'border-line bg-surface text-ink-secondary hover:text-ink'"
+                    class="index-row flex min-h-14 items-center justify-between px-0 text-left"
+                    :class="selected === '{{ $option['key'] }}' ? 'is-active text-ink' : 'text-ink-secondary hover:text-ink'"
                     :aria-pressed="(selected === '{{ $option['key'] }}').toString()"
                     @click="selected = '{{ $option['key'] }}'"
                 >
@@ -49,7 +49,7 @@
             @endforeach
         </div>
 
-        <div class="border border-line bg-surface p-6 sm:p-8" aria-live="polite" data-reveal>
+        <div class="border-t border-line py-8" aria-live="polite" data-reveal>
             <template x-if="! option">
                 <p class="text-sm text-ink-secondary">Select a need to see the recommended layer of the system.</p>
             </template>
@@ -65,9 +65,9 @@
                         <p class="text-sm text-ink-secondary">Recommendations will appear when services are published.</p>
                     </template>
 
-                    <div class="grid gap-4 md:grid-cols-2">
+                    <div class="flex flex-col">
                         <template x-for="category in recommended" :key="category.slug">
-                            <article class="border border-line bg-elevated p-5">
+                            <article class="index-row" :data-layer="category.slug">
                                 <p class="font-display text-sm uppercase tracking-widest text-ink" x-text="category.name"></p>
                                 <p class="mt-2 text-sm text-ink-secondary" x-text="category.tagline"></p>
                                 <ul class="mt-4 flex flex-col gap-1 text-sm text-ink-muted">

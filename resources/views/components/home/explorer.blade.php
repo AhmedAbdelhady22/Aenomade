@@ -18,6 +18,9 @@
             selectCategory(slug) {
                 this.activeSlug = slug
                 this.serviceIndex = 0
+                document.querySelectorAll('[data-growth-core]').forEach((core) => {
+                    core.dataset.state = slug === 'grow' ? 'success' : 'hover'
+                })
             },
             handleTabKey(event) {
                 const tabs = Array.from(this.$refs.tablist?.querySelectorAll('[role=tab]') ?? [])
@@ -69,8 +72,8 @@
                             <button
                                 type="button"
                                 role="tab"
-                                class="flex min-h-14 items-center justify-between border px-4 py-3 text-left transition duration-micro ease-response"
-                                :class="activeSlug === category.slug ? 'border-accent bg-elevated text-ink' : 'border-line bg-surface text-ink-secondary hover:text-ink'"
+                                class="index-row flex min-h-14 items-center justify-between px-0 text-left"
+                                :class="activeSlug === category.slug ? 'is-active text-ink' : 'text-ink-secondary hover:text-ink'"
                                 :id="'tab-' + category.slug"
                                 :data-tab="category.slug"
                                 :aria-selected="(activeSlug === category.slug).toString()"
@@ -85,10 +88,11 @@
                     </div>
 
                     <div
-                        class="border border-line bg-surface p-6 sm:p-8"
+                        class="border-t border-line py-6 sm:py-8"
                         role="tabpanel"
                         :id="'panel-' + activeSlug"
                         :aria-labelledby="'tab-' + activeSlug"
+                        :data-layer="activeSlug"
                         tabindex="0"
                     >
                         <template x-if="category">
@@ -112,17 +116,17 @@
                                 </div>
 
                                 <template x-if="service">
-                                    <div class="grid gap-6 md:grid-cols-3">
-                                        <div>
-                                            <p class="type-overline text-ink-muted">Problem</p>
+                                    <div class="flex flex-col">
+                                        <div class="index-row">
+                                            <p class="type-instrument text-accent">Problem</p>
                                             <p class="mt-3 text-sm leading-relaxed text-ink-secondary" x-text="service.problem"></p>
                                         </div>
-                                        <div>
-                                            <p class="type-overline text-ink-muted">Solution</p>
+                                        <div class="index-row">
+                                            <p class="type-instrument text-accent">Solution</p>
                                             <p class="mt-3 text-sm leading-relaxed text-ink-secondary" x-text="service.solution"></p>
                                         </div>
-                                        <div>
-                                            <p class="type-overline text-ink-muted">Deliverables</p>
+                                        <div class="index-row">
+                                            <p class="type-instrument text-accent">Deliverables</p>
                                             <ul class="mt-3 flex flex-col gap-2 text-sm text-ink-secondary">
                                                 <template x-for="(deliverable, index) in (service.deliverables || [])" :key="index">
                                                     <li x-text="deliverable"></li>

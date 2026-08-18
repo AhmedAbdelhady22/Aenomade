@@ -28,6 +28,11 @@
                 entries.forEach((entry) => {
                     if (entry.isIntersecting) {
                         this.active = entry.target.getAttribute('data-stage')
+                        document.querySelectorAll('[data-growth-core]').forEach((core) => {
+                            if (core.dataset.intendedState === 'idle') {
+                                core.dataset.state = 'scroll'
+                            }
+                        })
                     }
                 })
             }, { threshold: 0.45, rootMargin: '-12% 0px -35% 0px' })
@@ -37,38 +42,41 @@
     }"
 >
     <x-container class="grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
-        <div class="lg:sticky lg:top-28" data-reveal>
+        <div class="lg:sticky lg:top-28" data-reveal="clip">
             <x-section-header
                 eyebrow="Growth system"
                 title="GROWTH ISN'T ONE THING. IT'S A SYSTEM."
                 description="Build the foundation, attract attention, convert it, then compound. Each stage feeds the next."
             />
-            <p class="mt-8 font-display text-sm uppercase tracking-widest text-accent" x-text="active.toUpperCase()"></p>
+            <p class="mt-8 type-instrument text-accent" x-text="'ACTIVE LAYER / ' + active.toUpperCase()"></p>
         </div>
 
-        <div class="flex flex-col gap-6">
+        <div class="flex flex-col">
             @foreach ($stages as $stage)
                 @php
                     $category = $catalog->get($stage['slug']);
                 @endphp
                 <article
                     data-stage="{{ $stage['slug'] }}"
-                    data-reveal
-                    class="border border-line bg-surface p-6 transition duration-ui ease-ui sm:p-8"
-                    :class="active === '{{ $stage['slug'] }}' ? 'border-accent/50' : 'border-line'"
+                    data-reveal="shift"
+                    class="index-row grid gap-4 py-8 sm:grid-cols-[3.5rem_minmax(0,1fr)]"
+                    :class="active === '{{ $stage['slug'] }}' ? 'is-active' : ''"
                 >
-                    <p class="type-overline text-ink-muted">{{ $stage['number'] }} {{ $stage['name'] }}</p>
-                    <h3 class="mt-4 font-display text-2xl text-ink">{{ $stage['name'] }}</h3>
-                    <p class="mt-3 text-sm leading-relaxed text-ink-secondary">
-                        {{ $category['tagline'] ?? $category['description'] ?? 'A defined layer of the growth system — not a disconnected service.' }}
-                    </p>
-                    <ul class="mt-6 flex flex-wrap gap-3">
-                        @foreach ($stage['topics'] as $topic)
-                            <li>
-                                <x-tag>{{ $topic }}</x-tag>
-                            </li>
-                        @endforeach
-                    </ul>
+                    <p class="type-instrument text-accent">{{ $stage['number'] }}</p>
+                    <div>
+                        <p class="type-overline text-ink-muted">{{ $stage['name'] }}</p>
+                        <h3 class="mt-3 font-display text-3xl tracking-tight text-ink">{{ $stage['name'] }}</h3>
+                        <p class="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
+                            {{ $category['tagline'] ?? $category['description'] ?? 'A defined layer of the growth system — not a disconnected service.' }}
+                        </p>
+                        <ul class="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+                            @foreach ($stage['topics'] as $topic)
+                                <li>
+                                    <x-tag>{{ $topic }}</x-tag>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </article>
             @endforeach
         </div>
