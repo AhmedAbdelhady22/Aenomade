@@ -52,7 +52,12 @@ class ServiceForm
                     ->default(null)
                     ->columnSpanFull(),
                 FileUpload::make('og_image')
-                    ->image(),
+                    ->disk('public')
+                    ->directory('services/og')
+                    ->image()
+                    ->maxSize(2048)
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->visibility('public'),
             ]);
     }
 }

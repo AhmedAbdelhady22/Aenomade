@@ -10,7 +10,7 @@
  * - prefers-reduced-motion disables the custom cursor entirely.
  */
 
-import { prefersReducedMotion } from '../motion';
+import { prefersReducedMotion } from '../support/motion-preference';
 
 const STATES = ['default', 'link', 'view', 'drag', 'explore'];
 

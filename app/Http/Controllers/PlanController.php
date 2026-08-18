@@ -12,6 +12,7 @@ use App\Models\ServiceCategory;
 use App\Services\Growth\GrowthPlanService;
 use App\Services\Seo\SeoBuilder;
 use App\Support\Brand;
+use App\Support\GrowthSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -42,13 +43,15 @@ class PlanController extends Controller
     {
         $plan = $plans->fromBuilder($request->validated(), $this->sessionAudit($request));
 
-        $request->session()->put('current_plan_id', $plan->id);
+        GrowthSession::bindPlan($request, $plan);
 
         return redirect()->route('plan.show', $plan);
     }
 
-    public function show(GrowthPlan $growthPlan, SeoBuilder $seo, Brand $brand): View
+    public function show(Request $request, GrowthPlan $growthPlan, SeoBuilder $seo, Brand $brand): View
     {
+        abort_unless(GrowthSession::ownsPlan($request, $growthPlan), 404);
+
         $growthPlan->load(['items.service', 'audit']);
 
         return view('pages.plan.show', [

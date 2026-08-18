@@ -84,7 +84,7 @@ class AuditPageTest extends TestCase
         $component->assertRedirect(route('audit.results', $audit));
         $this->assertNotNull($audit->overall_score);
 
-        $this->get(route('audit.results', $audit))
+        $this->withAuditSession($audit)->get(route('audit.results', $audit))
             ->assertOk()
             ->assertSee('YOUR DIGITAL GROWTH SCORE', false);
     }

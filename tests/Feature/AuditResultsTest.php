@@ -40,14 +40,16 @@ class AuditResultsTest extends TestCase
     {
         $audit = Audit::factory()->create();
 
-        $this->get(route('audit.results', $audit))->assertNotFound();
+        $this->withAuditSession($audit)
+            ->get(route('audit.results', $audit))
+            ->assertNotFound();
     }
 
     public function test_completed_audit_shows_the_basic_score_without_email(): void
     {
         $audit = $this->completeWithLowFoundation(app(GrowthAuditService::class));
 
-        $response = $this->get(route('audit.results', $audit));
+        $response = $this->withAuditSession($audit)->get(route('audit.results', $audit));
 
         $response->assertOk();
         $response->assertSee('YOUR DIGITAL GROWTH SCORE', false);
@@ -63,7 +65,7 @@ class AuditResultsTest extends TestCase
     {
         $audit = $this->completeWithLowFoundation(app(GrowthAuditService::class));
 
-        $response = $this->post(route('audit.lead', $audit), [
+        $response = $this->withAuditSession($audit)->post(route('audit.lead', $audit), [
             'name' => 'Alex Rivera',
             'email' => 'alex@example.com',
             'whatsapp' => '+201000000000',
@@ -85,7 +87,7 @@ class AuditResultsTest extends TestCase
         $this->assertTrue($plan->custom_strategy_required);
         $this->assertStringContainsString('custom strategy', $plan->summary);
 
-        $unlocked = $this->get(route('audit.results', $audit));
+        $unlocked = $this->withAuditSession($audit)->get(route('audit.results', $audit));
         $unlocked->assertOk();
         $unlocked->assertSee('Biggest opportunity', false);
         $unlocked->assertSee('Strengthen the digital foundation', false);
@@ -98,7 +100,8 @@ class AuditResultsTest extends TestCase
     {
         $audit = $this->completeWithLowFoundation(app(GrowthAuditService::class));
 
-        $this->get(route('audit.show', $audit))
+        $this->withAuditSession($audit)
+            ->get(route('audit.show', $audit))
             ->assertRedirect(route('audit.results', $audit));
     }
 

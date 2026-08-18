@@ -46,6 +46,7 @@
             class="min-h-11 font-display text-xs uppercase tracking-widest text-ink lg:hidden"
             @click="open = !open"
             :aria-expanded="open.toString()"
+            :aria-label="open ? 'Close menu' : 'Open menu'"
             aria-controls="mobile-menu"
         >
             <span x-text="open ? 'Close' : 'Menu'"></span>

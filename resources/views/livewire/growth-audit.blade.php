@@ -16,7 +16,7 @@
                 title="What kind of business is this?"
                 description="Industry profiles adjust scoring weights. We do not invent a generic template for every market."
             />
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-3 sm:grid-cols-2" role="group" aria-label="Industry">
                 @foreach ($this->industries() as $industry)
                     <button
                         type="button"
@@ -37,7 +37,7 @@
                 title="Where are you right now?"
                 description="Stage changes which leaks matter first."
             />
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-3" role="group" aria-label="Business stage">
                 @foreach ($this->stages() as $stage)
                     <button
                         type="button"
@@ -58,7 +58,7 @@
                 title="What's your biggest goal?"
                 description="The engine uses this to prioritize recommendations — not to sell every service."
             />
-            <div class="flex flex-col gap-3">
+            <div class="flex flex-col gap-3" role="group" aria-label="Primary goal">
                 @foreach ($this->goals() as $goal)
                     <button
                         type="button"
@@ -90,7 +90,8 @@
                             'border-accent bg-elevated text-ink' => $selectedOptionId === $option->id,
                             'border-line bg-surface text-ink-secondary hover:text-ink' => $selectedOptionId !== $option->id,
                         ])
-                        aria-pressed="{{ $selectedOptionId === $option->id ? 'true' : 'false' }}"
+                        role="radio"
+                        aria-checked="{{ $selectedOptionId === $option->id ? 'true' : 'false' }}"
                     >
                         <span class="font-display text-sm uppercase tracking-widest">{{ $option->label }}</span>
                     </button>

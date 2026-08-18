@@ -12,12 +12,11 @@
 
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { prefersReducedMotion } from '../support/motion-preference';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+export { prefersReducedMotion };
 
 export function bootMotion() {
     if (prefersReducedMotion()) {

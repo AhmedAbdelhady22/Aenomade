@@ -12,9 +12,9 @@
 
 export const GROWTH_CORE_STATES = ['idle', 'hover', 'scroll', 'audit', 'success', 'loading'];
 
-export function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+import { prefersReducedMotion } from '../support/motion-preference';
+
+export { prefersReducedMotion };
 
 export function growthCoreQuality() {
     if (prefersReducedMotion()) {

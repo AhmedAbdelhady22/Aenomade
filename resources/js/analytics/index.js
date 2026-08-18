@@ -91,6 +91,14 @@ export async function bootAnalytics() {
         return;
     }
 
+    await new Promise((resolve) => {
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(resolve, { timeout: 2500 });
+        } else {
+            setTimeout(resolve, 1);
+        }
+    });
+
     const tasks = [];
 
     if (config.ga4) {

@@ -11,6 +11,7 @@ use App\Services\Growth\RecommendationService;
 use App\Services\Leads\ContactLeadService;
 use App\Services\Seo\SeoBuilder;
 use App\Support\Brand;
+use App\Support\GrowthSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -32,7 +33,7 @@ class AuditController extends Controller
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 255),
         ]);
 
-        $request->session()->put('current_audit_id', $audit->id);
+        GrowthSession::bindAudit($request, $audit);
 
         return redirect()
             ->route('audit.show', $audit)
@@ -41,8 +42,10 @@ class AuditController extends Controller
             ]);
     }
 
-    public function show(Audit $audit, SeoBuilder $seo, Brand $brand): View|RedirectResponse
+    public function show(Request $request, Audit $audit, SeoBuilder $seo, Brand $brand): View|RedirectResponse
     {
+        abort_unless(GrowthSession::ownsAudit($request, $audit), 404);
+
         if ($audit->isComplete()) {
             return redirect()->route('audit.results', $audit);
         }
@@ -55,12 +58,14 @@ class AuditController extends Controller
     }
 
     public function results(
+        Request $request,
         Audit $audit,
         SeoBuilder $seo,
         Brand $brand,
         AuditDiagnosisService $diagnosis,
         RecommendationService $recommendations,
     ): View {
+        abort_unless(GrowthSession::ownsAudit($request, $audit), 404);
         abort_unless($audit->isComplete(), 404);
 
         $audit->load(['industry', 'lead', 'growthPlans.items.service']);
@@ -83,6 +88,7 @@ class AuditController extends Controller
         ContactLeadService $leads,
         GrowthPlanService $plans,
     ): RedirectResponse {
+        abort_unless(GrowthSession::ownsAudit($request, $audit), 404);
         abort_unless($audit->isComplete(), 404);
 
         $lead = $leads->captureFromAudit($audit->load('lead'), $request->validated());
