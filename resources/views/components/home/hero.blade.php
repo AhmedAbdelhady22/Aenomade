@@ -3,14 +3,14 @@
 ])
 
 <section class="relative min-h-[92vh] overflow-hidden lg:min-h-screen">
-    <x-growth-core size="hero" variant="field" :caption="false" class="pointer-events-auto opacity-85" />
+    <x-growth-core size="hero" variant="field" :caption="false" class="pointer-events-none" />
 
     <x-container class="relative z-10 flex min-h-[92vh] flex-col justify-between gap-20 py-20 lg:min-h-screen lg:py-24">
-        <div class="flex max-w-6xl flex-col gap-8" data-reveal="clip">
-            <p class="type-instrument">01 — Studio</p>
-            <h1 class="type-display text-ink">
-                <span class="block font-sans text-[0.22em] font-medium uppercase tracking-[0.22em] text-ink-secondary">TURN YOUR BUSINESS</span>
-                <span class="mt-5 block italic">INTO A GROWTH ENGINE.</span>
+        <div class="flex max-w-6xl flex-col gap-8">
+            <p class="type-instrument" data-reveal="shift">01 — Studio</p>
+            <h1 class="type-display text-ink" aria-label="Turn your business into a growth engine.">
+                <span class="block font-sans text-[0.22em] font-medium uppercase tracking-[0.22em] text-ink-secondary" data-split>TURN YOUR BUSINESS</span>
+                <span class="mt-5 block italic" data-split>INTO A GROWTH ENGINE.</span>
             </h1>
         </div>
 

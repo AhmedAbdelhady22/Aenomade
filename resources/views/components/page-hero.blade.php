@@ -9,7 +9,7 @@
         @if ($eyebrow)
             <p class="type-instrument">{{ $eyebrow }}</p>
         @endif
-        <h1 class="type-display max-w-[14ch] italic text-ink">{{ $title }}</h1>
+        <h1 class="type-display max-w-[14ch] italic text-ink" aria-label="{{ $title }}" data-split>{{ $title }}</h1>
         @if ($description)
             <p class="max-w-xl text-lg leading-relaxed text-ink-secondary">{{ $description }}</p>
         @endif

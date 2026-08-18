@@ -5,7 +5,7 @@ import { bootAnalytics } from './analytics';
 let motionModule = null;
 
 async function bootMotionWhenNeeded() {
-    const selector = '[data-reveal], [data-radar], [data-result-reveal]';
+    const selector = '[data-reveal], [data-radar], [data-result-reveal], [data-split]';
     const { prefersReducedMotion } = await import('./support/motion-preference');
 
     if (document.querySelector(selector)) {

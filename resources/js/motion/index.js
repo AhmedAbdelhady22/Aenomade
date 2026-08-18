@@ -13,6 +13,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../support/motion-preference';
+import { bootSplit, restoreSplit } from './split';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -22,6 +23,7 @@ let ctx = null;
 
 export function destroyMotion() {
     ctx?.revert();
+    restoreSplit();
     ctx = null;
 }
 
@@ -38,6 +40,8 @@ export function bootMotion() {
     document.documentElement.classList.add('motion-ready');
 
     ctx = gsap.context(() => {
+        bootSplit(gsap);
+
         gsap.utils.toArray('[data-reveal]').forEach((element) => {
             const mode = element.getAttribute('data-reveal') || 'rise';
 
