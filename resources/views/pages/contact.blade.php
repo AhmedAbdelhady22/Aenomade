@@ -36,29 +36,7 @@
                 <form method="POST" action="{{ route('contact.store') }}" class="flex flex-col gap-6">
                     @csrf
 
-                    <x-input
-                        label="Name"
-                        name="name"
-                        :value="old('name')"
-                        required
-                        :error="$errors->first('name')"
-                    />
-
-                    <x-input
-                        label="Email"
-                        name="email"
-                        type="email"
-                        :value="old('email')"
-                        required
-                        :error="$errors->first('email')"
-                    />
-
-                    <x-input
-                        label="Company"
-                        name="company"
-                        :value="old('company')"
-                        :error="$errors->first('company')"
-                    />
+                    <x-lead-identity-fields />
 
                     <x-input
                         label="Website"

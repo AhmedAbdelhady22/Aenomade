@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Enums\QuestionType;
 use App\Filament\Resources\AuditQuestions\Pages\CreateAuditQuestion;
 use App\Filament\Resources\AuditQuestions\Pages\EditAuditQuestion;
+use App\Filament\Resources\Faqs\FaqResource;
 use App\Filament\Resources\ScoringRules\ScoringRuleResource;
 use App\Filament\Resources\Services\Pages\EditService;
+use App\Filament\Resources\Testimonials\TestimonialResource;
 use App\Models\AuditCategory;
 use App\Models\AuditQuestion;
 use App\Models\Service;
@@ -30,6 +32,16 @@ class AdminConfigurationTest extends TestCase
 
         $this->assertFalse(ScoringRuleResource::shouldRegisterNavigation());
         $this->assertFalse(ScoringRuleResource::canViewAny());
+    }
+
+    public function test_reserved_content_resources_are_hidden_from_navigation(): void
+    {
+        $this->loginAdmin();
+
+        $this->assertFalse(FaqResource::shouldRegisterNavigation());
+        $this->assertFalse(TestimonialResource::shouldRegisterNavigation());
+        $this->assertTrue(FaqResource::canViewAny());
+        $this->assertTrue(TestimonialResource::canViewAny());
     }
 
     public function test_audit_question_key_is_required(): void

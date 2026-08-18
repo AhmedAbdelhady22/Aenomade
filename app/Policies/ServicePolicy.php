@@ -2,33 +2,9 @@
 
 namespace App\Policies;
 
-use App\Models\Service;
-use App\Models\User;
+use App\Policies\Concerns\AdminOnlyAuthorization;
 
 class ServicePolicy
 {
-    public function viewAny(User $user): bool
-    {
-        return $user->is_admin;
-    }
-
-    public function view(User $user, Service $service): bool
-    {
-        return $user->is_admin;
-    }
-
-    public function create(User $user): bool
-    {
-        return $user->is_admin;
-    }
-
-    public function update(User $user, Service $service): bool
-    {
-        return $user->is_admin;
-    }
-
-    public function delete(User $user, Service $service): bool
-    {
-        return $user->is_admin;
-    }
+    use AdminOnlyAuthorization;
 }

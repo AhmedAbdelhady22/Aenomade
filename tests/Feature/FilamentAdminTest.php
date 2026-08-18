@@ -45,6 +45,23 @@ class FilamentAdminTest extends TestCase
         $this->assertFalse(GrowthPlanResource::canViewAny());
     }
 
+    public function test_lead_policy_allows_admins_and_denies_members(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $member = User::factory()->create();
+        $lead = Lead::factory()->create();
+
+        $this->assertTrue($admin->can('viewAny', Lead::class));
+        $this->assertTrue($admin->can('view', $lead));
+        $this->assertTrue($admin->can('update', $lead));
+        $this->assertTrue($admin->can('delete', $lead));
+
+        $this->assertFalse($member->can('viewAny', Lead::class));
+        $this->assertFalse($member->can('view', $lead));
+        $this->assertFalse($member->can('update', $lead));
+        $this->assertFalse($member->can('delete', $lead));
+    }
+
     public function test_updating_lead_status_logs_an_activity(): void
     {
         $this->seed(IndustrySeeder::class);

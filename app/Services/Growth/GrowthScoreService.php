@@ -19,18 +19,6 @@ class GrowthScoreService
         return ScoreLabel::fromScore($score);
     }
 
-    public function applyLabel(Audit $audit): Audit
-    {
-        if ($audit->overall_score === null) {
-            return $audit;
-        }
-
-        $audit->score_label = $this->labelForScore((float) $audit->overall_score);
-        $audit->save();
-
-        return $audit;
-    }
-
     public function complete(Audit $audit): Audit
     {
         $result = $this->calculate($audit);

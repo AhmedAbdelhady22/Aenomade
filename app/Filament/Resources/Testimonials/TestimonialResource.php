@@ -29,6 +29,8 @@ class TestimonialResource extends Resource
 
     protected static ?string $model = Testimonial::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function form(Schema $schema): Schema
     {
         return TestimonialForm::configure($schema);

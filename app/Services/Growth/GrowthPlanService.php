@@ -129,20 +129,6 @@ class GrowthPlanService
     }
 
     /**
-     * @deprecated Use fromAudit() or fromBuilder(). Kept for callers that still draft a stub.
-     */
-    public function draft(?Audit $audit = null, ?Lead $lead = null): GrowthPlan
-    {
-        return GrowthPlan::query()->create([
-            'audit_id' => $audit?->id,
-            'lead_id' => $lead?->id,
-            'title' => 'Growth plan',
-            'summary' => config('plan.custom_strategy'),
-            'custom_strategy_required' => true,
-        ]);
-    }
-
-    /**
      * @param  array{opportunity: array{name: string}}  $diagnosis
      */
     private function summaryFromAudit(array $diagnosis): string

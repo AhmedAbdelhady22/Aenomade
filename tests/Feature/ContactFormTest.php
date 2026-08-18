@@ -11,6 +11,15 @@ class ContactFormTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_contact_form_renders_shared_identity_fields(): void
+    {
+        $this->get(route('contact.create'))
+            ->assertOk()
+            ->assertSee('Name', false)
+            ->assertSee('Email', false)
+            ->assertSee('Company', false);
+    }
+
     public function test_contact_form_creates_a_lead(): void
     {
         $response = $this->post(route('contact.store'), [

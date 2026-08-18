@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Requests\Concerns\ValidatesLeadIdentity;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAuditLeadRequest extends FormRequest
 {
+    use ValidatesLeadIdentity;
+
     public function authorize(): bool
     {
         return true;
@@ -17,10 +20,8 @@ class StoreAuditLeadRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:255'],
+            ...$this->leadIdentityRules(),
             'whatsapp' => ['nullable', 'string', 'max:40'],
-            'company' => ['nullable', 'string', 'max:120'],
         ];
     }
 }

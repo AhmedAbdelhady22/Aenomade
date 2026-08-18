@@ -29,6 +29,8 @@ class FaqResource extends Resource
 
     protected static ?string $model = Faq::class;
 
+    protected static bool $shouldRegisterNavigation = false;
+
     public static function form(Schema $schema): Schema
     {
         return FaqForm::configure($schema);

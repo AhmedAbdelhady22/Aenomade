@@ -8,6 +8,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Reserved public-site social proof. Not rendered on the live website yet.
+ * Keep records here until a public testimonial section is intentionally launched.
+ */
 #[Fillable([
     'name',
     'role',

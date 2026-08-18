@@ -97,7 +97,9 @@ These stored fields are **not** read by `GrowthScoreService` or `QuestionFlowSer
 - `scoring_rules` — reserved for a future overlay. The Filament Scoring Rules resource is hidden and inaccessible so it cannot be mistaken for a live control.
 - `audit_options.skip_category` — reserved. Question skipping today uses dependency rules, not this flag. The toggle is hidden from option forms.
 
-Do not re-enable those UIs until the engine actually consumes the data.
+FAQ and Testimonial models are **reserved content**. They are seeded and editable, but the public site does not render them. Their Filament navigation entries are hidden until a public FAQ or social-proof section is intentionally launched.
+
+Do not re-enable those UIs until the engine or public pages actually consume the data.
 
 ## Database
 
@@ -148,8 +150,8 @@ Path: `/admin`
 Resources are grouped in the panel:
 
 - **CRM** — Leads (activities + plans), Audits, Growth Plans (items)
-- **Content** — Services, categories, case studies, testimonials, FAQs, blog posts
-- **Growth Engine** — Industries, audit questions (options), audit options, scoring rules, recommendations
+- **Content** — Services, categories, case studies, blog posts. FAQs and testimonials are reserved (hidden from nav; not on the public site).
+- **Growth Engine** — Industries, audit questions (options), audit options, recommendations. Scoring rules exist but are hidden.
 - **Settings** — Site settings
 
 Dashboard widgets: new leads, audits completed, average score, plans generated, funnel counts.
@@ -229,6 +231,7 @@ Three.js is a dynamic `import()` so it does not block first paint.
 - Tokens: `resources/css/app.css` (`@theme`)
 - Design system: `docs/frontend-design-system.md`
 - Accessibility checklist: `docs/frontend-accessibility-checklist.md`
+- Architecture: `docs/ARCHITECTURE.md`
 - Production checklist: `docs/production-checklist.md`
 - Gallery (noindex): `/design-system`
 - Fonts: Space Grotesk (display) and Inter (body) via Bunny through Vite

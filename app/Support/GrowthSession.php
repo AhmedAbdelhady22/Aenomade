@@ -33,6 +33,24 @@ final class GrowthSession
         abort_unless(self::ownsAudit($request, $audit), 404);
     }
 
+    public static function authorizePlan(Request $request, GrowthPlan $plan): void
+    {
+        abort_unless(self::ownsPlan($request, $plan), 404);
+    }
+
+    public static function completedAudit(Request $request): ?Audit
+    {
+        $id = self::sessionValue($request, 'current_audit_id');
+
+        if (! is_string($id) || $id === '') {
+            return null;
+        }
+
+        $audit = Audit::query()->find($id);
+
+        return $audit?->isComplete() ? $audit : null;
+    }
+
     private static function sessionValue(Request $request, string $key): mixed
     {
         if ($request->hasSession()) {
