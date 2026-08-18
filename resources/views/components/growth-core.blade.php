@@ -6,18 +6,17 @@
 ])
 
 @php
-    $uid = 'gc-'.Str::uuid();
     $isField = $variant === 'field';
     $height = $size === 'hero'
         ? ($isField ? 'h-full min-h-[28rem] md:min-h-[36rem]' : 'min-h-[22rem] md:min-h-[28rem] lg:min-h-[34rem]')
         : 'min-h-[16rem]';
-    $canvasSize = $isField ? 'h-[78%] w-[78%]' : 'h-[62%] w-[62%]';
+    $canvasSize = $isField ? 'h-[86%] w-[86%]' : 'h-[70%] w-[70%]';
 
     $stages = [
-        ['label' => 'BUILD', 'hint' => 'Foundation', 'slot' => 'top-4 left-1/2 -translate-x-1/2 text-center'],
-        ['label' => 'ATTRACT', 'hint' => 'Attention', 'slot' => 'right-4 top-1/2 -translate-y-1/2 text-right sm:right-6'],
-        ['label' => 'CONVERT', 'hint' => 'Customers', 'slot' => 'bottom-4 left-1/2 -translate-x-1/2 text-center'],
-        ['label' => 'GROW', 'hint' => 'Compounding', 'slot' => 'left-4 top-1/2 -translate-y-1/2 sm:left-6'],
+        ['label' => 'BUILD', 'hint' => 'Foundation', 'slot' => 'top-6 left-1/2 -translate-x-1/2 text-center'],
+        ['label' => 'ATTRACT', 'hint' => 'Attention', 'slot' => 'right-6 top-1/2 -translate-y-1/2 text-right'],
+        ['label' => 'CONVERT', 'hint' => 'Customers', 'slot' => 'bottom-6 left-1/2 -translate-x-1/2 text-center'],
+        ['label' => 'GROW', 'hint' => 'Compounding', 'slot' => 'left-6 top-1/2 -translate-y-1/2'],
     ];
 @endphp
 
@@ -29,39 +28,16 @@
         data-intended-state="{{ $state }}"
         aria-label="The growth system as a cycle: build, attract, convert, grow"
     >
-        <div data-growth-core-fallback class="absolute inset-[16%] transition-opacity duration-ui sm:inset-[18%]">
+        <div data-growth-core-fallback class="absolute inset-[12%] transition-opacity duration-ui sm:inset-[16%]">
             <svg viewBox="0 0 400 400" class="h-full w-full" role="presentation">
-                <defs>
-                    <radialGradient id="{{ $uid }}-wash" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#c8ff3d" stop-opacity="0.18" />
-                        <stop offset="60%" stop-color="#c8ff3d" stop-opacity="0.03" />
-                        <stop offset="100%" stop-color="#08090b" stop-opacity="0" />
-                    </radialGradient>
-                    <filter id="{{ $uid }}-glow" x="-40%" y="-40%" width="180%" height="180%">
-                        <feGaussianBlur stdDeviation="3" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                </defs>
-
-                <rect width="400" height="400" fill="url(#{{ $uid }}-wash)" />
-                <circle cx="200" cy="200" r="112" fill="none" stroke="#c8ff3d" stroke-opacity="0.1" stroke-width="16" />
-                <circle cx="200" cy="200" r="112" fill="none" stroke="#c8ff3d" stroke-width="2" filter="url(#{{ $uid }}-glow)" />
-
-                <g class="growth-core-orbit" style="transform-origin: 200px 200px">
-                    <circle cx="200" cy="88" r="4.5" fill="#c8ff3d" filter="url(#{{ $uid }}-glow)" />
+                <g fill="none" stroke="#1a1714" stroke-width="1.5">
+                    <line x1="200" y1="52" x2="200" y2="118" />
+                    <line x1="282" y1="200" x2="348" y2="200" />
+                    <line x1="200" y1="282" x2="200" y2="348" />
+                    <line x1="52" y1="200" x2="118" y2="200" />
                 </g>
-
-                @foreach ([[200, 88], [312, 200], [200, 312], [88, 200]] as [$cx, $cy])
-                    <circle cx="{{ $cx }}" cy="{{ $cy }}" r="10" fill="#101216" stroke="#c8ff3d" stroke-width="1.5" />
-                    <circle cx="{{ $cx }}" cy="{{ $cy }}" r="3.5" fill="#c8ff3d" />
-                @endforeach
-
-                <circle cx="200" cy="200" r="32" fill="none" stroke="#c8ff3d" stroke-opacity="0.18" class="growth-core-core-ring" />
-                <circle cx="200" cy="200" r="22" fill="none" stroke="#c8ff3d" stroke-opacity="0.35" class="growth-core-core-ring growth-core-core-ring--delay" />
-                <circle cx="200" cy="200" r="8" fill="#c8ff3d" class="growth-core-core-dot" />
+                <line x1="70" y1="200" x2="330" y2="200" stroke="#d24a2c" stroke-opacity="0.55" stroke-width="1" class="growth-core-orbit" style="transform-origin: 200px 200px" />
+                <circle cx="200" cy="200" r="5" fill="#1a1714" class="growth-core-core-dot" />
             </svg>
         </div>
 
@@ -70,7 +46,7 @@
         <div @class(['pointer-events-none absolute inset-0 z-10', 'hidden md:block' => $isField])>
             @foreach ($stages as $stage)
                 <div class="absolute {{ $stage['slot'] }}">
-                    <p class="font-display text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">{{ $stage['label'] }}</p>
+                    <p class="type-instrument text-ink">{{ $stage['label'] }}</p>
                     <p class="mt-1 text-[0.62rem] uppercase tracking-[0.16em] text-ink-muted">{{ $stage['hint'] }}</p>
                 </div>
             @endforeach
