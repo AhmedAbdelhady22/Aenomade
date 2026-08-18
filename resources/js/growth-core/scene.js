@@ -1,43 +1,26 @@
 /**
- * Growth Core scene
+ * Growth Core scene — the loop: BUILD → ATTRACT → CONVERT → GROW
  *
- * Visual metaphor: traffic nodes feed a system, convert, then compound.
- * Not a globe, sphere, cubes, or decorative blob.
- *
- * quality: "high" | "medium"
- * Pause rendering when the canvas leaves the viewport.
+ * Pointer warps the orbit (field, not look-at).
+ * Scroll and page state change flow speed.
  * destroy() releases resources owned by this instance.
  */
 
 import * as THREE from 'three';
 
 const ACCENT = 0xc8ff3d;
-const MUTED = 0x686b72;
 const INK = 0xf5f5f0;
+const RADIUS = 1.18;
 
 const scenes = new WeakMap();
 const live = new Set();
 
-function nodeLayout() {
+function stageNodes() {
     return [
-        { id: 'traffic', x: -1.35, y: 0.55, z: 0 },
-        { id: 'system', x: 0, y: 1.05, z: 0.15 },
-        { id: 'convert', x: 1.35, y: 0.55, z: 0 },
-        { id: 'grow', x: 0, y: -0.85, z: -0.1 },
-        { id: 'core', x: 0, y: 0.15, z: 0.25 },
-    ];
-}
-
-function edgeList() {
-    return [
-        ['traffic', 'system'],
-        ['system', 'convert'],
-        ['convert', 'grow'],
-        ['grow', 'traffic'],
-        ['traffic', 'core'],
-        ['system', 'core'],
-        ['convert', 'core'],
-        ['grow', 'core'],
+        { id: 'build', x: 0, y: RADIUS, z: 0 },
+        { id: 'attract', x: RADIUS, y: 0, z: 0 },
+        { id: 'convert', x: 0, y: -RADIUS, z: 0 },
+        { id: 'grow', x: -RADIUS, y: 0, z: 0 },
     ];
 }
 
@@ -89,12 +72,8 @@ export function mountScene(root, quality) {
         return { destroy: noopDestroy };
     }
 
-    const particlesPerEdge = quality === 'high' ? 5 : 3;
+    const particleCount = quality === 'high' ? 18 : 10;
     const pixelRatio = Math.min(window.devicePixelRatio || 1, quality === 'high' ? 1.5 : 1);
-
-    const nodes = nodeLayout();
-    const nodeIndex = Object.fromEntries(nodes.map((node) => [node.id, node]));
-    const edges = edgeList().filter(([from, to]) => nodeIndex[from] && nodeIndex[to]);
 
     const renderer = new THREE.WebGLRenderer({
         canvas,
@@ -106,65 +85,89 @@ export function mountScene(root, quality) {
     renderer.setClearColor(0x000000, 0);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 20);
-    camera.position.set(0, 0.1, 4.2);
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
+    camera.position.set(0, 0, 4.6);
+    camera.lookAt(0, 0, 0);
 
     const group = new THREE.Group();
     scene.add(group);
 
-    scene.add(new THREE.AmbientLight(INK, 0.35));
-    const light = new THREE.PointLight(ACCENT, 1.4, 12);
-    light.position.set(1.5, 2, 3);
-    scene.add(light);
+    scene.add(new THREE.AmbientLight(INK, 0.28));
+    const keyLight = new THREE.PointLight(ACCENT, 1.4, 10);
+    keyLight.position.set(0.6, 0.8, 2.6);
+    scene.add(keyLight);
 
-    const nodeMeshes = nodes.map((node) => {
-        const mesh = new THREE.Mesh(
-            new THREE.IcosahedronGeometry(node.id === 'core' ? 0.1 : 0.055, 0),
-            new THREE.MeshStandardMaterial({
-                color: node.id === 'core' ? ACCENT : INK,
-                emissive: node.id === 'core' ? ACCENT : MUTED,
-                emissiveIntensity: node.id === 'core' ? 0.55 : 0.15,
-                roughness: 0.35,
-                metalness: 0.1,
+    const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(RADIUS, 0.016, 12, quality === 'high' ? 128 : 80),
+        new THREE.MeshStandardMaterial({
+            color: ACCENT,
+            emissive: ACCENT,
+            emissiveIntensity: 0.62,
+            roughness: 0.32,
+            metalness: 0.08,
+        }),
+    );
+    group.add(ring);
+
+    const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(RADIUS, 0.048, 8, 80),
+        new THREE.MeshBasicMaterial({
+            color: ACCENT,
+            transparent: true,
+            opacity: 0.1,
+        }),
+    );
+    group.add(halo);
+
+    const core = new THREE.Mesh(
+        new THREE.SphereGeometry(0.1, 24, 24),
+        new THREE.MeshStandardMaterial({
+            color: ACCENT,
+            emissive: ACCENT,
+            emissiveIntensity: 0.9,
+            roughness: 0.22,
+            metalness: 0.05,
+        }),
+    );
+    group.add(core);
+
+    const pulseRings = [0.18, 0.26].map((radius, index) => {
+        const pulse = new THREE.Mesh(
+            new THREE.RingGeometry(radius, radius + 0.008, 48),
+            new THREE.MeshBasicMaterial({
+                color: ACCENT,
+                transparent: true,
+                opacity: 0.24 - index * 0.08,
+                side: THREE.DoubleSide,
             }),
         );
-        mesh.position.set(node.x, node.y, node.z);
-        group.add(mesh);
+        pulse.userData.phase = index * 1.1;
+        group.add(pulse);
 
-        return mesh;
+        return pulse;
     });
 
-    const lineMaterial = new THREE.LineBasicMaterial({
-        color: ACCENT,
-        transparent: true,
-        opacity: 0.28,
+    const nodeMeshes = stageNodes().map((node) => {
+        const orb = new THREE.Mesh(
+            new THREE.SphereGeometry(0.048, 16, 16),
+            new THREE.MeshStandardMaterial({
+                color: INK,
+                emissive: ACCENT,
+                emissiveIntensity: 0.4,
+                roughness: 0.3,
+            }),
+        );
+        orb.position.set(node.x, node.y, node.z);
+        group.add(orb);
+
+        return orb;
     });
 
-    edges.forEach(([from, to]) => {
-        const a = nodeIndex[from];
-        const b = nodeIndex[to];
-        const geometry = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(a.x, a.y, a.z),
-            new THREE.Vector3(b.x, b.y, b.z),
-        ]);
-        group.add(new THREE.Line(geometry, lineMaterial));
-    });
-
-    const particleCount = edges.length * particlesPerEdge;
     const particlePositions = new Float32Array(particleCount * 3);
-    const particleProgress = [];
-
-    edges.forEach((edge) => {
-        for (let i = 0; i < particlesPerEdge; i += 1) {
-            particleProgress.push({
-                from: nodeIndex[edge[0]],
-                to: nodeIndex[edge[1]],
-                t: i / particlesPerEdge,
-                speed: 0.12 + (i % 3) * 0.04,
-            });
-        }
-    });
-
+    const particleProgress = Array.from({ length: particleCount }, (_, index) => ({
+        t: index / particleCount,
+        speed: 0.07 + (index % 4) * 0.012,
+    }));
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
     const particlePositionAttr = particleGeometry.attributes.position;
@@ -172,10 +175,12 @@ export function mountScene(root, quality) {
         particleGeometry,
         new THREE.PointsMaterial({
             color: ACCENT,
-            size: 0.045,
+            size: 0.036,
             transparent: true,
-            opacity: 0.9,
+            opacity: 0.92,
             sizeAttenuation: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
         }),
     );
     group.add(particles);
@@ -190,6 +195,10 @@ export function mountScene(root, quality) {
     let destroyed = false;
     let resizeObserver = null;
     let visibility = null;
+    let pointerTX = 0;
+    let pointerTY = 0;
+    let pointerNX = 0;
+    let pointerNY = 0;
     const instance = { root, destroy: noopDestroy };
 
     const resize = () => {
@@ -213,20 +222,19 @@ export function mountScene(root, quality) {
 
     const setParticlePositions = (boost, delta) => {
         const positions = particlePositionAttr.array;
+        const warp = hover ? 0.2 : 0.07;
+        const radiusX = RADIUS * (1 + pointerNX * warp);
+        const radiusY = RADIUS * (1 + pointerNY * warp * 0.55);
+        const depth = pointerNX * 0.18;
 
         for (let index = 0; index < particleProgress.length; index += 1) {
             const particle = particleProgress[index];
-            particle.t += particle.speed * delta * boost;
-
-            if (particle.t > 1) {
-                particle.t -= 1;
-            }
-
-            const { from, to, t } = particle;
+            particle.t = (particle.t + particle.speed * delta * boost) % 1;
+            const angle = particle.t * Math.PI * 2;
             const offset = index * 3;
-            positions[offset] = from.x + (to.x - from.x) * t;
-            positions[offset + 1] = from.y + (to.y - from.y) * t;
-            positions[offset + 2] = from.z + (to.z - from.z) * t;
+            positions[offset] = Math.cos(angle) * radiusX;
+            positions[offset + 1] = Math.sin(angle) * radiusY;
+            positions[offset + 2] = Math.sin(angle) * depth;
         }
 
         particlePositionAttr.needsUpdate = true;
@@ -249,13 +257,24 @@ export function mountScene(root, quality) {
         const delta = timer.getDelta();
         const elapsed = timer.getElapsed();
         const state = root.dataset.state || 'idle';
-        const boost = hover || state === 'hover' || state === 'success' ? 2.1 : state === 'scroll' || state === 'audit' ? 1.45 : state === 'loading' ? 0.6 : 1;
-        const sway = hover || state === 'hover' ? 0.42 : 0.28;
+        const boost = hover || state === 'hover' || state === 'success' ? 1.7 : state === 'scroll' || state === 'audit' ? 1.25 : 1;
 
-        group.rotation.y = Math.sin(elapsed * 0.18) * sway;
-        group.rotation.x = Math.sin(elapsed * 0.12) * 0.08;
+        pointerNX += (pointerTX - pointerNX) * Math.min(1, delta * 6);
+        pointerNY += (pointerTY - pointerNY) * Math.min(1, delta * 6);
+
+        group.rotation.z = elapsed * 0.035 + pointerNX * 0.08;
+        group.rotation.x = pointerNY * 0.14;
+        group.rotation.y = pointerNX * 0.12;
+        core.scale.setScalar(1 + Math.sin(elapsed * 2) * 0.05);
+
         nodeMeshes.forEach((mesh, index) => {
-            mesh.scale.setScalar(1 + Math.sin(elapsed * 2 + index) * 0.06);
+            mesh.scale.setScalar(1 + Math.sin(elapsed * 1.6 + index) * 0.08);
+        });
+
+        pulseRings.forEach((pulse) => {
+            const phase = elapsed * 0.85 + pulse.userData.phase;
+            pulse.scale.setScalar(1 + Math.sin(phase) * 0.07);
+            pulse.material.opacity = 0.1 + Math.max(0, Math.sin(phase)) * 0.16;
         });
 
         setParticlePositions(boost, delta);
@@ -272,9 +291,19 @@ export function mountScene(root, quality) {
 
     const onPointerLeave = () => {
         hover = false;
+        pointerTX = 0;
+        pointerTY = 0;
         if (root.dataset.state === 'hover') {
             root.dataset.state = 'idle';
         }
+    };
+
+    const onPointerMove = (event) => {
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width || 1;
+        const height = rect.height || 1;
+        pointerTX = ((event.clientX - rect.left) / width) * 2 - 1;
+        pointerTY = -(((event.clientY - rect.top) / height) * 2 - 1);
     };
 
     const onScroll = () => {
@@ -309,6 +338,7 @@ export function mountScene(root, quality) {
 
         canvas.removeEventListener('pointerenter', onPointerEnter);
         canvas.removeEventListener('pointerleave', onPointerLeave);
+        canvas.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('resize', onWindowResize);
         window.removeEventListener('scroll', onScroll);
         resizeObserver?.disconnect();
@@ -331,6 +361,7 @@ export function mountScene(root, quality) {
 
     canvas.addEventListener('pointerenter', onPointerEnter);
     canvas.addEventListener('pointerleave', onPointerLeave);
+    canvas.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('resize', onWindowResize, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
 
