@@ -1,7 +1,3 @@
-@php
-    $brand = app(\App\Support\Brand::class);
-@endphp
-
 <footer class="border-t border-line py-12">
     <x-container class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <x-logo href="{{ route('home') }}" />

@@ -139,7 +139,7 @@ Do not run `migrate:fresh` against any environment that holds real data.
 | `/audit/results/{id}` | Score + gated full report |
 | `/plan`, `/plan/{id}` | Plan builder + result (session-scoped) |
 | `/robots.txt`, `/sitemap.xml` | SEO |
-| `/design-system` | Internal gallery (noindex) |
+| `/design-system` | Local/testing gallery (noindex; 404 in production) |
 
 ## Filament
 
@@ -233,7 +233,7 @@ Three.js is a dynamic `import()` so it does not block first paint.
 - Accessibility checklist: `docs/frontend-accessibility-checklist.md`
 - Architecture: `docs/ARCHITECTURE.md`
 - Production checklist: `docs/production-checklist.md`
-- Gallery (noindex): `/design-system`
+- Gallery (local/testing only, noindex): `/design-system`
 - Fonts: Space Grotesk (display) and Inter (body) via Bunny through Vite
 - Reusable Blade components live in `resources/views/components/`
 
@@ -262,7 +262,6 @@ feat: build phase 1 foundation
 php artisan test
 vendor/bin/pint --dirty
 npm run build
-npm run lighthouse:local   # optional; requires local server + @lhci/cli
 ```
 
 PHPUnit uses an in-memory SQLite database (`phpunit.xml`). Local `.env` uses MySQL.

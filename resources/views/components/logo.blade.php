@@ -3,7 +3,7 @@
 ])
 
 @php
-    $brandName = app(\App\Support\Brand::class)->name();
+    $brandName = $brand->name();
 @endphp
 
 @if ($href)

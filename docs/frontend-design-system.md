@@ -72,7 +72,7 @@ Required states to preserve when editing:
 - Navigation: initial transparent, scrolled surface, mobile menu, Escape to close
 - Modal: overlay, Escape, close control, labelled dialog
 
-Gallery (noindex): `/design-system`
+Gallery (local/testing only, noindex): `/design-system`. Production returns 404.
 
 Homepage sections live in `resources/views/components/home/`. Growth Core: `<x-growth-core />` with an SVG fallback when WebGL is not used.
 

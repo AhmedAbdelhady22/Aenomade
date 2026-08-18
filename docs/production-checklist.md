@@ -16,12 +16,6 @@ php artisan test
 vendor/bin/pint --dirty
 ```
 
-Optional performance pass (requires `php artisan serve` and `@lhci/cli`):
-
-```bash
-npm run lighthouse:local
-```
-
 Manual checks:
 
 - [ ] Homepage answers **what AGENCY does**, **why it matters**, and **what to do next**
@@ -52,6 +46,8 @@ Set on the host (never commit `.env`):
 | `GA4_MEASUREMENT_ID` / `META_PIXEL_ID` | Set when measurement is approved |
 | `SEO_DEFAULT_IMAGE` | Absolute or public path for OG fallback |
 | `SEO_TWITTER_HANDLE` | Optional `@handle` |
+
+If the app sits behind a reverse proxy or load balancer, configure trusted proxies in `bootstrap/app.php` so HTTPS and client IPs are detected correctly.
 
 ## Deploy steps
 

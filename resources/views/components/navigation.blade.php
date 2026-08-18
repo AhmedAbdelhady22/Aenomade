@@ -1,5 +1,4 @@
 @php
-    $brand = app(\App\Support\Brand::class);
     $links = [
         ['label' => 'Work', 'url' => route('work.index')],
         ['label' => 'Services', 'url' => route('services.index')],

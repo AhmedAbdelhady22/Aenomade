@@ -20,6 +20,7 @@ use Database\Seeders\IndustrySeeder;
 use Database\Seeders\RecommendationSeeder;
 use Database\Seeders\ServiceSeeder;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class AuditEngineTest extends TestCase
@@ -37,6 +38,24 @@ class AuditEngineTest extends TestCase
             AuditQuestionSeeder::class,
             RecommendationSeeder::class,
         ]);
+    }
+
+    public function test_question_catalog_is_loaded_once_per_request(): void
+    {
+        $flow = app(QuestionFlowService::class);
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $first = $flow->catalog();
+        $afterFirst = count(DB::getQueryLog());
+        $second = $flow->catalog();
+        $afterSecond = count(DB::getQueryLog());
+
+        $this->assertTrue($first->isNotEmpty());
+        $this->assertSame($first, $second);
+        $this->assertGreaterThan(0, $afterFirst);
+        $this->assertSame($afterFirst, $afterSecond);
     }
 
     public function test_website_quality_is_skipped_when_there_is_no_website(): void

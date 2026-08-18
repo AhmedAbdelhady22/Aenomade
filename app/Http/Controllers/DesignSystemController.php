@@ -10,6 +10,8 @@ class DesignSystemController extends Controller
 {
     public function __invoke(SeoBuilder $seo, Brand $brand): View
     {
+        abort_unless(app()->environment(['local', 'testing']), 404);
+
         return view('pages.design-system', [
             'brand' => $brand,
             'seo' => $seo->designSystem($brand),

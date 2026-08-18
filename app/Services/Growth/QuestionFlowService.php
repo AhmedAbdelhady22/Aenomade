@@ -14,16 +14,18 @@ class QuestionFlowService
      */
     public function catalog(): Collection
     {
-        return AuditQuestion::query()
-            ->active()
-            ->with(['options', 'category'])
-            ->get()
-            ->sortBy(fn (AuditQuestion $question): array => [
-                $question->category?->sort_order ?? 0,
-                $question->sort_order,
-                $question->id,
-            ])
-            ->values();
+        return once(function (): Collection {
+            return AuditQuestion::query()
+                ->active()
+                ->with(['options', 'category'])
+                ->get()
+                ->sortBy(fn (AuditQuestion $question): array => [
+                    $question->category?->sort_order ?? 0,
+                    $question->sort_order,
+                    $question->id,
+                ])
+                ->values();
+        });
     }
 
     /**

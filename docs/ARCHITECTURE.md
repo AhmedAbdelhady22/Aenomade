@@ -63,11 +63,13 @@ Reserved, not live:
 
 ## 5. Frontend architecture
 
-- **Blade** — all public HTML. Layout: `resources/views/components/layouts/public.blade.php`.
-- **Livewire** — audit wizard only (`GrowthAudit`). Ownership is checked on mount, hydrate, and mutations.
-- **Alpine** — small client interactions (homepage explorer, nav, accordions).
+- **Blade** — all public HTML. Layout: `resources/views/components/layouts/public.blade.php`. Shared `Brand` is injected by a view composer onto the public layout, navigation, footer, logo, and SEO meta — do not call `app(Brand::class)` in those views.
+- **Livewire** — audit wizard only (`GrowthAudit`). Ownership is checked on mount, hydrate, and mutations. `QuestionFlowService::catalog()` is memoized for the current request.
+- **Alpine** — provided by Livewire. Small client interactions (homepage explorer, nav, accordions).
 - **GSAP** — lazy-loaded from `resources/js/motion/index.js` when reveal/radar/result nodes exist.
 - **Three.js** — isolated under `resources/js/growth-core/`. Lazy-loaded near the viewport. SVG fallback for mobile, coarse pointers, missing WebGL, and `prefers-reduced-motion`.
+
+`/design-system` is a local/testing gallery (noindex). It returns 404 in production.
 
 Do not put business rules in Blade or JS.
 

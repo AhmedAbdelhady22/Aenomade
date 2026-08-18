@@ -24,4 +24,11 @@ class DesignSystemTest extends TestCase
         $response->assertSee('aria-hidden="true"', false);
         $response->assertSee('Skip to content', false);
     }
+
+    public function test_the_design_system_is_unavailable_outside_local_development(): void
+    {
+        $this->app['env'] = 'production';
+
+        $this->get(route('design-system'))->assertNotFound();
+    }
 }

@@ -22,7 +22,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        View::composer('components.layouts.public', function ($view): void {
+        View::composer([
+            'components.layouts.public',
+            'components.navigation',
+            'components.footer',
+            'components.logo',
+            'components.seo.meta',
+        ], function ($view): void {
             $view->with('brand', $this->app->make(Brand::class));
         });
 

@@ -3,7 +3,7 @@
 ])
 
 @php
-    $siteName = app(\App\Support\Brand::class)->name();
+    $siteName = $brand->name();
     $canonical = $seo->canonical ?? url()->current();
     $robots = $seo->robots;
     $ogImage = $seo->ogImage;
