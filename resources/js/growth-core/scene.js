@@ -8,7 +8,7 @@
 
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { getScrollVelocity } from '../scroll';
+import { getScrollVelocity } from '../support/scroll-velocity';
 
 const scenes = new WeakMap();
 const live = new Set();

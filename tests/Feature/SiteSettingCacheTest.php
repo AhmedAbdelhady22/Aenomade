@@ -24,6 +24,7 @@ class SiteSettingCacheTest extends TestCase
         $this->assertSame('Cached Agency', $settings->get('brand_name'));
         $this->assertTrue(Cache::has(SiteSettingService::CACHE_KEY));
         $this->assertSame('Cached Agency', $settings->get('brand_name'));
+        $this->assertSame('Cached Agency', $settings->get('brand_name'));
     }
 
     public function test_updating_a_setting_invalidates_the_cache(): void

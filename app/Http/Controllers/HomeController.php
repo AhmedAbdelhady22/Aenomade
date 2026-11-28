@@ -16,7 +16,6 @@ class HomeController extends Controller
             'seo' => $seo->home($brand),
             'explorer' => $home->explorer(),
             'caseStudies' => $home->featuredWork(),
-            'needs' => config('needs.options'),
             'process' => config('process.stages'),
         ]);
     }

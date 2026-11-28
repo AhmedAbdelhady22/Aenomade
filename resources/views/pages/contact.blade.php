@@ -71,6 +71,7 @@
                         label="What do you need?"
                         name="message"
                         required
+                        placeholder="What should this system do first?"
                         :error="$errors->first('message')"
                     >{{ old('message') }}</x-textarea>
 

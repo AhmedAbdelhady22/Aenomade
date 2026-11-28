@@ -89,7 +89,11 @@
                         <option value="">Select</option>
                         <option value="growing">Growing</option>
                     </x-select>
-                    <x-textarea name="ds_notes" label="Notes" />
+                    <x-textarea name="ds_notes" label="Notes" placeholder="Write on the paper, under the label." />
+                </div>
+                <div class="flex flex-col">
+                    <x-checkbox name="ds_services[]" value="analytics" label="Analytics" />
+                    <x-checkbox name="ds_services[]" value="automation" label="Automation" checked />
                 </div>
 
                 <div class="grid gap-6 md:grid-cols-3">
@@ -151,7 +155,7 @@
                 <x-section-header
                     eyebrow="Motion"
                     title="Fast enough to feel premium"
-                    description="Micro 150–250ms. UI 300–500ms. Section 600–1000ms. Reduced motion gets a static fallback."
+                    description="Micro 150–250ms. UI 300–500ms. Section 600–1000ms. The intro is a one-session signal lock, then a clip exit. Reduced motion gets a static fallback."
                 />
             </x-container>
         </x-section>

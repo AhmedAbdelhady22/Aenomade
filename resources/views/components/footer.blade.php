@@ -4,9 +4,6 @@
             <x-logo href="{{ route('home') }}" />
             <p class="max-w-md text-sm leading-relaxed text-ink-secondary">{{ $brand->tagline() }}</p>
         </div>
-        <div class="flex flex-col gap-2 sm:items-end">
-            <p class="type-instrument">Build · Attract · Convert · Grow</p>
-            <p class="font-display text-lg italic text-ink">{{ config('brand.philosophy') }}</p>
-        </div>
+        <p class="font-display text-lg italic text-ink sm:text-end">{{ config('brand.philosophy') }}</p>
     </x-container>
 </footer>

@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
             'components.navigation',
             'components.footer',
             'components.logo',
+            'components.intro-screen',
             'components.seo.meta',
         ], function ($view): void {
             $view->with('brand', $this->app->make(Brand::class));

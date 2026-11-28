@@ -13,6 +13,7 @@ class DesignSystemTest extends TestCase
         $response->assertOk();
         $response->assertSee('Visual language', false);
         $response->assertSee('Primary action', false);
+        $response->assertSee('control-check', false);
         $response->assertSee('noindex', false);
     }
 

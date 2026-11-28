@@ -12,6 +12,8 @@ class SiteSettingService
 
     public const CACHE_TTL = 3600;
 
+    private ?bool $tableExists = null;
+
     public function get(string $key, mixed $default = null): mixed
     {
         $settings = $this->all();
@@ -46,10 +48,14 @@ class SiteSettingService
 
     private function tableReady(): bool
     {
+        if ($this->tableExists !== null) {
+            return $this->tableExists;
+        }
+
         try {
-            return Schema::hasTable('site_settings');
+            return $this->tableExists = Schema::hasTable('site_settings');
         } catch (\Throwable) {
-            return false;
+            return $this->tableExists = false;
         }
     }
 

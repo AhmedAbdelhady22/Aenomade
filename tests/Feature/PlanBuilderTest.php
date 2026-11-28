@@ -31,7 +31,14 @@ class PlanBuilderTest extends TestCase
             ->assertOk()
             ->assertSee('Build the growth path.', false)
             ->assertSee('Website Development', false)
-            ->assertSee('Ranges are labels, not published prices.', false);
+            ->assertSee('Ranges are labels, not published prices.', false)
+            ->assertSee("What's the one outcome that matters?", false)
+            ->assertSee('data-plan-step', false)
+            ->assertSee('Generate recommended plan', false)
+            ->assertSee('x-data="planBuilder"', false)
+            ->assertSee('control-check', false)
+            ->assertSee('Website, ads, social', false)
+            ->assertDontSee('this.advanceTimer = window.setTimeout', false);
     }
 
     public function test_generating_a_plan_never_invents_pricing(): void

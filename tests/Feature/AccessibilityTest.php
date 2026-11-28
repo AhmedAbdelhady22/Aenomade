@@ -24,7 +24,11 @@ class AccessibilityTest extends TestCase
         $response->assertOk();
         $response->assertSee('Skip to content', false);
         $response->assertSee('role="tablist"', false);
+        $response->assertSee('role="tabpanel"', false);
         $response->assertSee('aria-controls', false);
+        $response->assertSee('explorer-crossfade', false);
+        $response->assertSee('data-intro', false);
+        $response->assertSee('Loading the studio', false);
     }
 
     public function test_contact_form_fields_have_labels_and_error_support(): void

@@ -16,7 +16,7 @@ Avoid generic SaaS cards, lime-on-black “AI agency” chrome, heavy gradients,
 | --- | --- | --- |
 | `background` | `#F2EBE1` | Page |
 | `surface` | `#E8DFD2` | Quiet panels |
-| `elevated` | `#FFF8EE` | Inputs |
+| `elevated` | `#FFF8EE` | Raised surfaces, never form fields |
 | `ink` | `#1A1714` | Primary text, primary buttons, 3D |
 | `ink-secondary` | `#5E574E` | Supporting text |
 | `ink-muted` | `#8D867B` | Captions |
@@ -46,11 +46,13 @@ Sharp corners. Hairlines. No glass.
 | Category | Duration | Use |
 | --- | --- | --- |
 | Response / micro | 150–250ms | Hover, focus, press |
-| UI | 300–500ms | Nav, menus, state |
+| UI | 300–500ms | Nav, menus, state, service tabs |
 | Section / reveal | 900–1250ms | `data-reveal` clip/shift |
 | Scene | ≤ ~1.6s | Hero lock, audit |
 
 GSAP lives in `resources/js/motion/index.js`. Work pages stay mostly still.
+
+The first visit in a session shows a paper intro (`data-intro`): a scan line locks Build → Attract → Convert → Grow in under a second, then the overlay clips away. `prefers-reduced-motion`, JavaScript off, and later pages in the same session skip it. Heavy motion (GSAP, Lenis, the paper field) waits until that overlay is gone or the main thread is idle.
 
 `prefers-reduced-motion` disables GSAP and the custom cursor.
 
@@ -61,6 +63,8 @@ Desktop, fine-pointer only. Ink dot with mix-blend. Never required for function.
 ## Components
 
 Blade components in `resources/views/components/`.
+
+Forms sit on the paper: `.control` is an underline field, not a filled box. Labels stay above the writing line. Checkboxes (`.control-check`) are index rows with a sharp mark, never native OS boxes.
 
 Gallery (local/testing only, noindex): `/design-system`. Production returns 404.
 

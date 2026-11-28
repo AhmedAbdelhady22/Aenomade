@@ -10,10 +10,10 @@ export default defineConfig({
             refresh: true,
             fonts: [
                 bunny('Fraunces', {
-                    weights: [400, 500, 600, 700],
+                    weights: [400, 500, 600],
                 }),
                 bunny('Inter', {
-                    weights: [400, 500, 600, 700],
+                    weights: [400, 500, 600],
                 }),
             ],
         }),

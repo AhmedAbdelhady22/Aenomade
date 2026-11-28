@@ -46,16 +46,27 @@ export function bootMotion() {
             const mode = element.getAttribute('data-reveal') || 'rise';
 
             if (mode === 'clip') {
-                gsap.from(element, {
-                    clipPath: 'inset(92% 0 0 0)',
-                    y: 24,
-                    duration: 1.25,
-                    ease: 'power4.out',
-                    scrollTrigger: {
-                        trigger: element,
-                        start: 'top 86%',
+                gsap.fromTo(
+                    element,
+                    {
+                        clipPath: 'inset(92% -6% 0% -6%)',
+                        y: 24,
                     },
-                });
+                    {
+                        clipPath: 'inset(-14% -6% -18% -6%)',
+                        y: 0,
+                        duration: 1.25,
+                        ease: 'power4.out',
+                        scrollTrigger: {
+                            trigger: element,
+                            start: 'top 86%',
+                            once: true,
+                        },
+                        onComplete() {
+                            gsap.set(element, { clipPath: 'none', clearProps: 'clipPath' });
+                        },
+                    },
+                );
 
                 return;
             }
@@ -69,6 +80,7 @@ export function bootMotion() {
                     scrollTrigger: {
                         trigger: element,
                         start: 'top 86%',
+                        once: true,
                     },
                 });
 
@@ -83,6 +95,7 @@ export function bootMotion() {
                 scrollTrigger: {
                     trigger: element,
                     start: 'top 86%',
+                    once: true,
                 },
             });
         });

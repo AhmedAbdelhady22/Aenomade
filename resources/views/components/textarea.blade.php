@@ -5,6 +5,7 @@
     'error' => null,
     'disabled' => false,
     'hint' => null,
+    'rows' => 2,
 ])
 
 @php
@@ -23,7 +24,7 @@
     <textarea
         id="{{ $name }}"
         name="{{ $name }}"
-        rows="4"
+        rows="{{ $rows }}"
         @required($required)
         @disabled($disabled)
         @if ($error) aria-invalid="true" @endif

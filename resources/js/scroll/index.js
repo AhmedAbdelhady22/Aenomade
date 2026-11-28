@@ -10,16 +10,14 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { prefersReducedMotion } from '../support/motion-preference';
+import { getScrollVelocity, setScrollVelocity } from '../support/scroll-velocity';
 
 gsap.registerPlugin(ScrollTrigger);
 
+export { getScrollVelocity };
+
 let lenis = null;
 let ticker = null;
-let scrollVelocity = 0;
-
-export function getScrollVelocity() {
-    return scrollVelocity;
-}
 
 function canUseSmoothScroll() {
     if (prefersReducedMotion()) {
@@ -33,7 +31,18 @@ function canUseSmoothScroll() {
     return ! window.matchMedia('(pointer: coarse)').matches;
 }
 
+export function refreshScroll() {
+    lenis?.resize();
+    ScrollTrigger.refresh();
+}
+
+function onLayoutChange() {
+    refreshScroll();
+}
+
 export function destroyScroll() {
+    window.removeEventListener('agency:layout', onLayoutChange);
+
     if (ticker) {
         gsap.ticker.remove(ticker);
         ticker = null;
@@ -42,13 +51,13 @@ export function destroyScroll() {
     lenis?.off('scroll', onLenisScroll);
     lenis?.destroy();
     lenis = null;
-    scrollVelocity = 0;
+    setScrollVelocity(0);
     gsap.ticker.lagSmoothing(500, 33);
     document.documentElement.classList.remove('has-smooth-scroll');
 }
 
 function onLenisScroll(instance) {
-    scrollVelocity = instance.velocity;
+    setScrollVelocity(instance.velocity);
     ScrollTrigger.update();
 }
 
@@ -56,6 +65,10 @@ export function bootScroll() {
     destroyScroll();
 
     if (! canUseSmoothScroll()) {
+        requestAnimationFrame(() => {
+            ScrollTrigger.refresh();
+        });
+
         return;
     }
 
@@ -76,4 +89,8 @@ export function bootScroll() {
 
     gsap.ticker.add(ticker);
     gsap.ticker.lagSmoothing(0);
+    window.addEventListener('agency:layout', onLayoutChange);
+    requestAnimationFrame(() => {
+        refreshScroll();
+    });
 }

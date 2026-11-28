@@ -1,6 +1,5 @@
 @props([
     'explorer' => [],
-    'brand',
 ])
 
 <x-section id="services" class="anchor-target border-t border-line">
@@ -8,19 +7,47 @@
         x-data="{
             categories: {{ \Illuminate\Support\Js::from($explorer) }},
             activeSlug: {{ \Illuminate\Support\Js::from(data_get($explorer, '0.slug')) }},
-            serviceIndex: 0,
-            get category() {
-                return this.categories.find((item) => item.slug === this.activeSlug) ?? this.categories[0] ?? null
+            selected: {},
+            motionReady: false,
+            layoutTimer: null,
+            init() {
+                this.$nextTick(() => {
+                    this.motionReady = true
+                })
             },
-            get service() {
-                return this.category?.services?.[this.serviceIndex] ?? this.category?.services?.[0] ?? null
+            serviceIndexFor(slug) {
+                return this.selected[slug] ?? 0
+            },
+            layerIndex(index) {
+                return String(index + 1).padStart(2, '0')
+            },
+            prefersReducedMotion() {
+                return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            },
+            queueLayout() {
+                window.clearTimeout(this.layoutTimer)
+                const wait = this.prefersReducedMotion() ? 0 : 520
+                this.layoutTimer = window.setTimeout(() => {
+                    window.dispatchEvent(new CustomEvent('agency:layout'))
+                    this.layoutTimer = null
+                }, wait)
             },
             selectCategory(slug) {
+                if (slug === this.activeSlug) {
+                    return
+                }
                 this.activeSlug = slug
-                this.serviceIndex = 0
                 document.querySelectorAll('[data-growth-core]').forEach((core) => {
                     core.dataset.state = slug === 'grow' ? 'success' : 'hover'
                 })
+                this.queueLayout()
+            },
+            selectService(index) {
+                if (index === this.serviceIndexFor(this.activeSlug)) {
+                    return
+                }
+                this.selected = { ...this.selected, [this.activeSlug]: index }
+                this.queueLayout()
             },
             handleTabKey(event) {
                 const tabs = Array.from(this.$refs.tablist?.querySelectorAll('[role=tab]') ?? [])
@@ -60,87 +87,98 @@
             @if ($explorer === [])
                 <p class="text-sm text-ink-secondary" data-reveal>Services will appear here when they are published.</p>
             @else
-                <div class="grid gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]" data-reveal>
+                <div class="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-x-12" data-reveal>
                     <div
                         x-ref="tablist"
                         role="tablist"
                         aria-label="Service categories"
-                        class="flex flex-col gap-2"
+                        class="flex min-w-0 flex-col gap-2"
                         @keydown="handleTabKey($event)"
                     >
-                        <template x-for="category in categories" :key="category.slug">
+                        <template x-for="(category, index) in categories" :key="category.slug">
                             <button
                                 type="button"
                                 role="tab"
-                                class="index-row flex min-h-14 items-center justify-between px-0 text-left"
+                                class="index-row is-quiet is-index min-h-14 px-0 text-left transition duration-ui ease-ui"
                                 :class="activeSlug === category.slug ? 'is-active text-ink' : 'text-ink-secondary hover:text-ink'"
                                 :id="'tab-' + category.slug"
                                 :data-tab="category.slug"
+                                :aria-label="category.name"
                                 :aria-selected="(activeSlug === category.slug).toString()"
                                 :aria-controls="'panel-' + category.slug"
                                 :tabindex="activeSlug === category.slug ? 0 : -1"
                                 @click="selectCategory(category.slug)"
                             >
-                                <span class="font-display text-sm uppercase tracking-widest" x-text="category.name"></span>
-                                <span class="text-xs text-ink-muted" x-text="(category.services || []).length"></span>
+                                <span class="type-instrument" aria-hidden="true" x-text="layerIndex(index)"></span>
+                                <span class="min-w-0 font-display text-sm uppercase tracking-widest" x-text="category.name"></span>
                             </button>
                         </template>
                     </div>
 
                     <div
-                        class="border-t border-line py-6 sm:py-8"
-                        role="tabpanel"
-                        :id="'panel-' + activeSlug"
-                        :aria-labelledby="'tab-' + activeSlug"
+                        class="explorer-tabpanel min-w-0 border-t border-t-line pt-10 pb-8 pl-6 sm:pt-12 sm:pb-10 sm:pl-8"
+                        :class="{ 'is-ready': motionReady }"
                         :data-layer="activeSlug"
-                        tabindex="0"
                     >
-                        <template x-if="category">
-                            <div class="flex flex-col gap-6">
-                                <div>
-                                    <p class="type-overline text-accent" x-text="category.name"></p>
-                                    <p class="mt-3 max-w-xl text-base leading-relaxed text-ink-secondary" x-text="category.tagline || category.description"></p>
-                                </div>
-
-                                <div class="flex flex-wrap gap-2" role="list">
-                                    <template x-for="(item, index) in category.services" :key="item.slug">
-                                        <button
-                                            type="button"
-                                            class="min-h-11 border px-3 py-2 font-display text-xs uppercase tracking-widest transition duration-micro"
-                                            :class="serviceIndex === index ? 'border-accent text-accent' : 'border-line text-ink-secondary hover:text-ink'"
-                                            :aria-pressed="(serviceIndex === index).toString()"
-                                            @click="serviceIndex = index"
-                                            x-text="item.name"
-                                        ></button>
-                                    </template>
-                                </div>
-
-                                <template x-if="service">
-                                    <div class="flex flex-col">
-                                        <div class="index-row">
-                                            <p class="type-instrument text-accent">Problem</p>
-                                            <p class="mt-3 text-sm leading-relaxed text-ink-secondary" x-text="service.problem"></p>
-                                        </div>
-                                        <div class="index-row">
-                                            <p class="type-instrument text-accent">Solution</p>
-                                            <p class="mt-3 text-sm leading-relaxed text-ink-secondary" x-text="service.solution"></p>
-                                        </div>
-                                        <div class="index-row">
-                                            <p class="type-instrument text-accent">Deliverables</p>
-                                            <ul class="mt-3 flex flex-col gap-2 text-sm text-ink-secondary">
-                                                <template x-for="(deliverable, index) in (service.deliverables || [])" :key="index">
-                                                    <li x-text="deliverable"></li>
-                                                </template>
-                                            </ul>
-                                        </div>
+                        <div class="explorer-stage">
+                            <template x-for="category in categories" :key="category.slug">
+                                <div
+                                    class="explorer-crossfade flex flex-col gap-8"
+                                    :class="{ 'is-active': activeSlug === category.slug }"
+                                    role="tabpanel"
+                                    :id="'panel-' + category.slug"
+                                    :aria-labelledby="'tab-' + category.slug"
+                                    :aria-hidden="(activeSlug !== category.slug).toString()"
+                                    :inert="activeSlug !== category.slug"
+                                    :tabindex="activeSlug === category.slug ? 0 : -1"
+                                >
+                                    <div>
+                                        <p class="type-overline text-accent" x-text="category.name"></p>
+                                        <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-secondary" x-text="category.tagline || category.description"></p>
                                     </div>
-                                </template>
 
-                                <div>
-                                    <x-button href="{{ route('plan.create') }}">{{ $brand->primaryCta() }}</x-button>
+                                    <div class="flex flex-wrap gap-3" role="list">
+                                        <template x-for="(item, index) in category.services" :key="item.slug">
+                                            <button
+                                                type="button"
+                                                class="inline-flex min-h-11 items-center whitespace-nowrap border px-5 py-3 font-sans text-xs uppercase leading-none tracking-[0.14em] transition duration-ui ease-ui"
+                                                :class="serviceIndexFor(category.slug) === index ? 'border-accent text-accent' : 'border-line text-ink-secondary hover:text-ink'"
+                                                :aria-pressed="(serviceIndexFor(category.slug) === index).toString()"
+                                                @click="selectService(index)"
+                                                x-text="item.name"
+                                            ></button>
+                                        </template>
+                                    </div>
+
+                                    <div class="explorer-stage">
+                                        <template x-for="(item, index) in category.services" :key="item.slug">
+                                            <div
+                                                class="explorer-crossfade flex flex-col"
+                                                :class="{ 'is-active': serviceIndexFor(category.slug) === index }"
+                                                :aria-hidden="(serviceIndexFor(category.slug) !== index).toString()"
+                                            >
+                                                <div class="index-row">
+                                                    <p class="type-instrument text-accent">Problem</p>
+                                                    <p class="text-sm leading-relaxed text-ink-secondary" x-text="item.problem"></p>
+                                                </div>
+                                                <div class="index-row">
+                                                    <p class="type-instrument text-accent">Solution</p>
+                                                    <p class="text-sm leading-relaxed text-ink-secondary" x-text="item.solution"></p>
+                                                </div>
+                                                <div class="index-row">
+                                                    <p class="type-instrument text-accent">Deliverables</p>
+                                                    <ul class="flex flex-col gap-4 text-sm leading-relaxed text-ink-secondary">
+                                                        <template x-for="(deliverable, line) in (item.deliverables || [])" :key="line">
+                                                            <li class="py-0.5" x-text="deliverable"></li>
+                                                        </template>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
                                 </div>
-                            </div>
-                        </template>
+                            </template>
+                        </div>
                     </div>
                 </div>
             @endif

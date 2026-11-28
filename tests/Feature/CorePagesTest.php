@@ -30,7 +30,10 @@ class CorePagesTest extends TestCase
 
     public function test_core_index_pages_render(): void
     {
-        $this->get(route('work.index'))->assertOk()->assertSee('Systems in practice.', false);
+        $this->get(route('work.index'))
+            ->assertOk()
+            ->assertSee('Systems in practice.', false)
+            ->assertSee('overflow-visible italic', false);
         $this->get(route('services.index'))->assertOk()->assertSee('Website Development', false);
         $this->get(route('process'))->assertOk()->assertSee('Discover', false);
         $this->get(route('about'))->assertOk()->assertSee('WE DON', false)->assertSee('BUILD WEBSITES.', false);

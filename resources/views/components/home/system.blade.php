@@ -18,7 +18,12 @@
     class="anchor-target border-t border-line"
     x-data="{
         active: 'build',
+        motionReady: false,
         init() {
+            this.$nextTick(() => {
+                this.motionReady = true
+            })
+
             const items = this.$el.querySelectorAll('[data-stage]')
             if (! ('IntersectionObserver' in window) || ! items.length) {
                 return
@@ -48,7 +53,19 @@
                 title="GROWTH ISN'T ONE THING. IT'S A SYSTEM."
                 description="Build the foundation, attract attention, convert it, then compound. Each stage feeds the next."
             />
-            <p class="mt-8 type-instrument text-accent" x-text="'ACTIVE LAYER / ' + active.toUpperCase()"></p>
+            <div
+                class="explorer-stage is-sync mt-8"
+                :class="{ 'is-ready': motionReady }"
+            >
+                <span class="sr-only" aria-live="polite" x-text="'ACTIVE LAYER / ' + active.toUpperCase()"></span>
+                @foreach ($stages as $stage)
+                    <p
+                        class="explorer-crossfade type-instrument text-accent"
+                        :class="{ 'is-active': active === '{{ $stage['slug'] }}' }"
+                        aria-hidden="true"
+                    >ACTIVE LAYER / {{ $stage['name'] }}</p>
+                @endforeach
+            </div>
         </div>
 
         <div class="flex flex-col">
@@ -59,13 +76,13 @@
                 <article
                     data-stage="{{ $stage['slug'] }}"
                     data-reveal="shift"
-                    class="index-row grid gap-4 py-8 sm:grid-cols-[3.5rem_minmax(0,1fr)]"
+                    class="index-row system-stage grid gap-4 py-8 sm:grid-cols-[3.5rem_minmax(0,1fr)]"
                     :class="active === '{{ $stage['slug'] }}' ? 'is-active' : ''"
                 >
                     <p class="type-instrument text-accent">{{ $stage['number'] }}</p>
                     <div>
-                        <p class="type-overline text-ink-muted">{{ $stage['name'] }}</p>
-                        <h3 class="mt-3 font-display text-3xl tracking-tight text-ink">{{ $stage['name'] }}</h3>
+                        <p class="type-overline system-stage-kicker">{{ $stage['name'] }}</p>
+                        <h3 class="system-stage-title mt-3 font-display text-3xl tracking-tight">{{ $stage['name'] }}</h3>
                         <p class="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
                             {{ $category['tagline'] ?? $category['description'] ?? 'A defined layer of the growth system — not a disconnected service.' }}
                         </p>

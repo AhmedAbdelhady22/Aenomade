@@ -1,41 +1,81 @@
 import { bootCursor, destroyCursor } from './cursor';
 import { bootGrowthCores, destroyGrowthCores } from './growth-core';
 import { bootAnalytics } from './analytics';
-import { bootScroll, destroyScroll } from './scroll';
+import { bootStudioField, destroyStudioField } from './studio-field';
+import { bootIntro } from './intro';
+import { registerPlanBuilder } from './plan-builder';
+
+registerPlanBuilder();
 
 let motionModule = null;
+let scrollModule = null;
 
-async function bootMotionWhenNeeded() {
+async function bootMotionWhenNeeded(after = Promise.resolve()) {
     const selector = '[data-reveal], [data-radar], [data-result-reveal], [data-split]';
+    const hasMotion = Boolean(document.querySelector(selector));
     const { prefersReducedMotion } = await import('./support/motion-preference');
 
-    if (document.querySelector(selector)) {
-        motionModule = await import('./motion');
-        motionModule.bootMotion();
+    if (! hasMotion) {
+        await after;
+        motionModule?.destroyMotion();
+
+        if (prefersReducedMotion()) {
+            document.documentElement.classList.add('reduced-motion');
+        }
 
         return;
     }
 
-    motionModule?.destroyMotion();
+    const [mod] = await Promise.all([import('./motion'), after]);
+    motionModule = mod;
+    motionModule.bootMotion();
+}
 
-    if (prefersReducedMotion()) {
-        document.documentElement.classList.add('reduced-motion');
+function canUseSmoothScroll() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return false;
     }
+
+    if (window.innerWidth < 768) {
+        return false;
+    }
+
+    return ! window.matchMedia('(pointer: coarse)').matches;
+}
+
+async function bootScrollWhenNeeded() {
+    if (! canUseSmoothScroll()) {
+        return;
+    }
+
+    scrollModule = await import('./scroll');
+    scrollModule.bootScroll();
+}
+
+function destroyLoadedScroll() {
+    scrollModule?.destroyScroll();
 }
 
 function bootPublicFrontend() {
-    bootScroll();
-    bootMotionWhenNeeded();
-    bootCursor();
-    bootGrowthCores();
+    bootStudioField();
     bootAnalytics();
+    bootGrowthCores();
+
+    const introDone = bootIntro();
+
+    bootMotionWhenNeeded(introDone);
+    introDone.then(() => {
+        bootScrollWhenNeeded();
+        bootCursor();
+    });
 }
 
 function onLivewireNavigated() {
     destroyGrowthCores();
+    destroyStudioField();
     destroyCursor();
     motionModule?.destroyMotion();
-    destroyScroll();
+    destroyLoadedScroll();
     bootPublicFrontend();
 }
 

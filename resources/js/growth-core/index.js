@@ -72,7 +72,11 @@ export function bootGrowthCores() {
         root.dataset.state = intended;
     });
 
-    if (quality === 'none') {
+    if (quality === 'none' || document.querySelector('[data-studio-field]')) {
+        roots.forEach((root) => {
+            root.dataset.quality = 'none';
+        });
+
         return;
     }
 

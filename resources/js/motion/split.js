@@ -66,24 +66,34 @@ function wrapLines(host) {
 
 function wrapSplit(element) {
     const original = element.dataset.splitOriginal || element.textContent || '';
+    const height = element.offsetHeight;
 
     element.dataset.splitOriginal = original;
+
+    if (height > 0) {
+        element.style.minHeight = `${height}px`;
+    }
+
     element.textContent = '';
 
     const host = document.createElement('span');
     host.className = 'split-root';
     host.setAttribute('aria-hidden', 'true');
+    host.style.visibility = 'hidden';
     element.append(host);
 
     wrapWords(host, original);
     wrapLines(host);
     splitNodes.add(element);
+
+    return host;
 }
 
 export function restoreSplit() {
     splitNodes.forEach((element) => {
         if (element.dataset.splitOriginal !== undefined) {
             element.textContent = element.dataset.splitOriginal;
+            element.style.minHeight = '';
         }
     });
     splitNodes.clear();
@@ -97,25 +107,35 @@ export function bootSplit(gsap) {
     }
 
     document.querySelectorAll('[data-split]').forEach((element) => {
-        wrapSplit(element);
-
+        const host = wrapSplit(element);
         const chars = element.querySelectorAll('.split-char');
 
         if (! chars.length) {
+            host.style.visibility = '';
+
             return;
         }
 
         const stage = element.closest('h1') ?? element;
 
         gsap.set(stage, { perspective: 900 });
-        gsap.from(chars, {
-            yPercent: 118,
-            rotateX: -72,
+        gsap.set(chars, { yPercent: 118, rotateX: -72, transformOrigin: '50% 100%' });
+        host.style.visibility = '';
+        gsap.to(chars, {
+            yPercent: 0,
+            rotateX: 0,
             duration: 1.4,
             delay: 0.2,
             ease: 'power4.out',
-            transformOrigin: '50% 100%',
             stagger: { each: 0.02, from: 'start' },
+            onComplete() {
+                host.querySelectorAll('.split-line').forEach((line) => {
+                    line.style.overflow = 'visible';
+                });
+                chars.forEach((char) => {
+                    char.style.willChange = 'auto';
+                });
+            },
         });
     });
 }

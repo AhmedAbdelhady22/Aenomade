@@ -22,7 +22,7 @@
     x-init="onScroll()"
     @scroll.window.passive="onScroll()"
     @keydown.escape.window="close()"
-    :class="scrolled ? 'border-line bg-background/92' : 'border-transparent bg-transparent'"
+    :class="scrolled ? 'border-line bg-background/55 backdrop-blur-md' : 'border-transparent bg-transparent'"
     class="sticky top-0 z-40 border-b transition duration-ui ease-ui"
 >
     <x-container class="flex items-center justify-between gap-4 py-5">
@@ -57,7 +57,7 @@
         x-show="open"
         x-cloak
         x-transition.opacity.duration.300ms
-        class="border-t border-line bg-background lg:hidden"
+        class="border-t border-line bg-background/90 backdrop-blur-md lg:hidden"
     >
         <x-container class="flex min-h-[70vh] flex-col justify-center gap-2 py-10">
             @foreach ($links as $link)
